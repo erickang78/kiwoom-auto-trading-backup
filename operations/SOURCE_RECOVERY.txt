@@ -1,0 +1,53 @@
+2026-10-04 인증정보 분리 및 운영 원본 확보
+
+현재 운영 기준 소스: server-baseline/
+- current/: 실제 서버 Python 코드/테스트
+- root/dashboard_gateway.py: 로그인과 API 프록시
+- dashboard/dist/: 현재 운영 화면(인증 토큰 제거)
+- config/: systemd, Caddy, crontab
+- requirements-server.txt: 운영 Python 패키지 목록
+- original-manifest.json: 변경 전 원본 59개 파일의 SHA256
+- local-comparison.json: 기존 server-sync와 운영 코드 차이
+서버 경로는 /opt/kiwoom/current -> /opt/kiwoom/release-b114dgze.
+이 스냅샷은 읽기/복구 기준점이며 전체 재배포 도구는 아직 아님.
+
+보호된 로컬 원본: .private-backups/20261004/
+- source-original.tar.gz.enc: 서버 원본 암호화 보관본
+- archive-passphrase: 위 암호화 파일의 복호화 키(공유/커밋 금지)
+- source-original.tar.gz 및 server-original/: 검증을 위한 로컬 원본
+- dashboard-token-existing: 기존 접속 토큰 별도 보관(공유/커밋 금지)
+- local-index-before.html, legacy-ui/: 기존 로컬 HTML 원본
+폴더 700, 파일 600. 전체 폴더를 공개 저장소/일반 클라우드에 올리지 말 것.
+암호화 키와 아카이브를 현재 같은 장치에 보관하므로 별도 장치 백업은 후속 단계.
+거래 DB, 브로커 자격증명 파일, Kakao DB는 이번 원본 묶음에 포함하지 않음.
+
+서버 원본 보존: /opt/kiwoom/backups/source-20261004T084354Z
+서버 변경 전 복원본: /opt/kiwoom/backups/secret-separation-20261004T084718Z
+복원 시 위 폴더의 index.html을 /opt/kiwoom/dashboard-source/dist/index.html로,
+dashboard_gateway.py를 /opt/kiwoom/dashboard_gateway.py로 함께 복원하고
+moa-dashboard 서비스만 재시작. 소유자/권한 보존 필요.
+매매 DB를 코드 복원본으로 덮어쓰지 말 것.
+
+인증 구조
+- 운영 키는 기존 /opt/kiwoom/secrets/dashboard-token에서 읽음.
+- HTML의 TOKEN은 빈 문자열. 기존 쿠키로 인증한 요청에 gateway가 서버 내부에서 키를 추가.
+- 기존 키/쿠키 형식/매매 설정은 그대로. 키 재발급/교체는 하지 않음.
+- gateway는 TOKEN 빈 값 또는 이전 형식 모두 처리하고, 실제 키가 HTML에 남으면 500으로 차단.
+- 기존 Sites 배포용으로 키 포함 HTML을 다시 만드는 것은 금지. AWS 인증 gateway로 제공해야 함.
+
+검증
+- 암호화 파일 서버/로컬 SHA256 일치: 9e6a50923428406160ccea6dc8739b2c21ee47f50df3afe1c1c18d22a6aa55ce
+- 원본 59개 개별 SHA256 검증 통과
+- 로컬 인증 분리 회귀 테스트 6건 통과
+- 서버 인증 화면 200, 비인증 원본 접근 401, 실제/가상 수익률 조회 200
+- 자동매매 설정/엔진 PID 유지, 기존 키 유지
+- 브로커/대시보드 인증 파일 5개 권한 600 확인
+
+Git 정리 결과 (2026-10-04)
+최상위 Git 커밋은 없지만 moa-site/.git에는 37개 커밋이 있고,
+34개 커밋의 HTML에서 동일한 토큰을 확인했다.
+이전 이력은 .private-backups/20261004/git-history/로 원형 보존했다.
+moa-site-history.bundle 검증을 통과했고 원래 .git 디렉터리도 함께 보존했다.
+새 최상위 통합 저장소에는 이전 커밋을 가져오지 않는다.
+이 비공개 과거 이력과 bundle은 절대 원격으로 push하지 않는다.
+현재 코드와 보존할 설정만 새로운 최초 커밋으로 백업한다.

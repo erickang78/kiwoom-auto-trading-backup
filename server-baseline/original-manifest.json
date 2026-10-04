@@ -1,0 +1,368 @@
+{
+  "captured_at": "20261004T084354Z",
+  "current_target": "/opt/kiwoom/release-b114dgze",
+  "files": [
+    {
+      "path": "config/Caddyfile",
+      "sha256": "19d89df7d029c50dc46d0ad3ba38c24f630dc0c877d8c27796b512340b67d7a0",
+      "bytes": 235,
+      "mode": "0o644"
+    },
+    {
+      "path": "config/systemd/kiwoom-refresh.service",
+      "sha256": "72067d91818e35fe98c423f510fd38677b24cd15cc022c950f41784a5d4c4cc5",
+      "bytes": 459,
+      "mode": "0o644"
+    },
+    {
+      "path": "config/systemd/kiwoom-refresh.service.d/order-state.conf",
+      "sha256": "c83f2202330fe29629ccd741fa6d736974f60d08b4e234c890e42c225a225b4b",
+      "bytes": 43,
+      "mode": "0o644"
+    },
+    {
+      "path": "config/systemd/moa-auto-trading.service",
+      "sha256": "e657c5ddbf16da1c570e8878de759054beef74b6574d36943d6f142cbe0bfe5a",
+      "bytes": 528,
+      "mode": "0o644"
+    },
+    {
+      "path": "config/systemd/moa-dashboard.service",
+      "sha256": "263b19c603fbdb51c409bdc24c549c294873777f8ff966c518d086217d12efdb",
+      "bytes": 348,
+      "mode": "0o644"
+    },
+    {
+      "path": "config/systemd/moa-kakao-notifications.service",
+      "sha256": "ca33ce9f3ffa62c0cc0d982e36590efedda18be88044ef7730eba464020eae43",
+      "bytes": 509,
+      "mode": "0o644"
+    },
+    {
+      "path": "config/systemd/moa-real-performance.service",
+      "sha256": "412e9d6eb7cc6ffa691781bbb885f622497039f7d02dc628d2f6b1f7ff448131",
+      "bytes": 401,
+      "mode": "0o644"
+    },
+    {
+      "path": "config/systemd/moa-signal-validation.service",
+      "sha256": "7b60de4f0cdf01e6f3c9ba1635dc334978b0e056b9947c9484b8a3fd26757dbb",
+      "bytes": 515,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/app.py",
+      "sha256": "37d85ec43751cbe2650b2f857876a417874a15bac0da5717b44b47d5f2b7e37e",
+      "bytes": 8595,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/auto_performance.py",
+      "sha256": "fdd6e967963f27c43084fcbb0f4e8f78375eddcc4354077da2f7c5a9acde6d0f",
+      "bytes": 2978,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/auto_performance_history.py",
+      "sha256": "3cb57fc361df3e79f86d1be8a781520691d91dcdbb72cc6fa5e36721136e2eb2",
+      "bytes": 1994,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/auto_performance_period.py",
+      "sha256": "267dae5086a60dbef41226bcef50c17775218f2aa7605698b1dca9192ac5f2f6",
+      "bytes": 3392,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/auto_recovery.py",
+      "sha256": "bdf77f76313e445936d0868b3b0e6b98bf42dcdb67e13ed67133ad635eb447bd",
+      "bytes": 6803,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/auto_trading.py",
+      "sha256": "93d046ce90f31696f10d797d24862e6857ee1ab4b8e4ee6c6818c9eb5645af55",
+      "bytes": 31508,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/broker_read.py",
+      "sha256": "0d1349f2c1dec9a7e5f252002998b716689a5588d264d0179d1aa2fba569382c",
+      "bytes": 6709,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/credentials.py",
+      "sha256": "ee3cbf1d0bb7dc13a3db1f2d93bd1829d9341409541b2a0cf82b9294d9c9ec62",
+      "bytes": 2178,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/kakao_notifications.py",
+      "sha256": "f198a86fc08659721eeea6643b0dc2a314ef7e5d4f5d3ca091cb589ec42aa0d4",
+      "bytes": 12782,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/mock_after_buy_once.py",
+      "sha256": "ff7b2254f30e054daaf70817134dae2dd905ce29a305427926b038b3c172ff7f",
+      "bytes": 5109,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/mock_buy_diagnostic.py",
+      "sha256": "23c56298e5d49b821d555a2b816d783f554444147a6034b9bebdb606c05bb2ed",
+      "bytes": 4411,
+      "mode": "0o700"
+    },
+    {
+      "path": "current/mock_buy_diagnostic_v2.py",
+      "sha256": "1ca9950a906bdb496464bf173740a2b1c077a7e5b093f5fb548d04dab6745e60",
+      "bytes": 4414,
+      "mode": "0o700"
+    },
+    {
+      "path": "current/mock_buy_once.py",
+      "sha256": "49c3a436931ea0568062b6217824be1ab55c333c4703d3fffdabb4d7d0cba2e8",
+      "bytes": 4226,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/news_api.py",
+      "sha256": "63144b3176ed37656a18b7de2da3b4e562bda0cb7b80073db58b9b5ebe468760",
+      "bytes": 4047,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/patch_refresh_api.py",
+      "sha256": "c3950ecd3c899bca3e30d845942c0b6c30fc5361ffffdef18d19a1d5e3c6091e",
+      "bytes": 1960,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/price_api.py",
+      "sha256": "ca710d732d98233cf3e4dd4fadfd5670f2e7f926b53c6fdb08fb33ae0c556835",
+      "bytes": 6124,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/real_profit_report.py",
+      "sha256": "54b0526dcc312584bcbcbf80057f25f39788741af119781049717507b6e7d797",
+      "bytes": 3436,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/real_read.py",
+      "sha256": "a899714d57c6b67d7d651b5e6cae12d0c647d9666ec37cdf9e85248fb1b2ec5c",
+      "bytes": 1046,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/refresh_api.py",
+      "sha256": "154452b0799afd655512b3a2b16e60be5afc794dede60e80efcae6d633dfcd01",
+      "bytes": 14879,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/save_upbit_credentials.py",
+      "sha256": "d3f0bcbcf466996db542a343a5cca73472a58559bfa3150cd685539055ab4b98",
+      "bytes": 589,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/signal_history.py",
+      "sha256": "84015f630a094c37b603690ed7325fe6a67541acfc77e4f9c5ee2b6401b5130c",
+      "bytes": 1941,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/signal_validation.py",
+      "sha256": "b02d86601d92baad28e6e61553bd89e76869b689056df047ef55bacb291f751d",
+      "bytes": 17753,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/strategy_api.py",
+      "sha256": "32e9ad8273476d991be174679fc9fd942842fa48dadb39fb7787be203c9ea4f5",
+      "bytes": 6183,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_app.py",
+      "sha256": "9e741e95f9dd6e7c0577c4669ffece650bffbd5163d9e867f382d3efdaddae75",
+      "bytes": 2049,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/test_auto_performance.py",
+      "sha256": "12e2b493425e7e1d1e0880c02686b7c7f96600b541ef06c02b7f02169b607b7a",
+      "bytes": 1843,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_auto_performance_history.py",
+      "sha256": "26360ae22daf575a9739301d647433a80a5db30737779ee275876c317da01873",
+      "bytes": 2358,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_auto_performance_period.py",
+      "sha256": "e9bdbba921877888f4e6b0d9e9bfb9e5a6fbbbb70cef2f73e82e9a71f02d5fba",
+      "bytes": 3033,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_auto_recovery.py",
+      "sha256": "b5293b0018c7fcc43bd28094d28d0811073853653bc38aa4de698040dfb08a17",
+      "bytes": 4613,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_auto_trading.py",
+      "sha256": "73ba59448301ba7b77816f4a96e2ca1a9b3cc0973c6f20c0e4429d7074375cc9",
+      "bytes": 14564,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_broker_read.py",
+      "sha256": "7a3f60f5c33e1b5999e043d610036aeb62deb582696ed8777e945b47bbee9282",
+      "bytes": 1904,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/test_kakao_notifications.py",
+      "sha256": "8a8c6271a260634dc0992dfa89d21404c5de66ad2b889a91a3ab77014c4c645e",
+      "bytes": 5770,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_quantity_rule.py",
+      "sha256": "a8399e8a5b38a01f814569a157029c72718a8d7e3ee791392e2afce3b07a12ca",
+      "bytes": 9085,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_real_profit_report.py",
+      "sha256": "421082f9b4bb27dc86add34d7fbabf65b5052f8879f966add8a6938673cfea92",
+      "bytes": 2060,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_signal_history.py",
+      "sha256": "85cee584c21f488142c44e43ac4ad4eb0495b5209278a6505cad8343a3b75f3b",
+      "bytes": 1902,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_signal_period.py",
+      "sha256": "bbffee372b2ff9ae17a3766fd703d21aea7a8e61bc269475926721d7ceac64f8",
+      "bytes": 3538,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_signal_validation.py",
+      "sha256": "df11d444c4b01345a1cbe6fab9d9c87c4442e5d2b025e30e39866dc4eb5a6304",
+      "bytes": 12032,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_trade_sources.py",
+      "sha256": "5b44928c1220715a63083bf5fe27c1f4a1e5aa1dcf396f38be2f7c8f11b9f402",
+      "bytes": 2927,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/test_trading_control.py",
+      "sha256": "c31959e5d5ba041bf7fa716e4831d94324c83b67aac037b449f3b02aa552e186",
+      "bytes": 3737,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/test_virtual_profit_report.py",
+      "sha256": "1c4cd7c1bebe32241a6404627f3f1f3757620e65b0e655c1694da0ff37aaf2bc",
+      "bytes": 1671,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/trade_sources.py",
+      "sha256": "b28b971771ec2a2f689762e5a8d884a17391987da247d4413febdc3a9ea0c481",
+      "bytes": 3765,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/trading_api.py",
+      "sha256": "922e62dc3ab4752bece61652ba16e972a15dd98213ec83bb593165c378c68b87",
+      "bytes": 7347,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/trading_control.py",
+      "sha256": "cdfae8980c1fbb39c9bc56388d3581fd59f63b9a92e86ef0556bd333df63408c",
+      "bytes": 1742,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/upbit_read.py",
+      "sha256": "4967eb0b171b56a41346d74b559e0b76a46c6e2da0b018c07e77a62ab808966f",
+      "bytes": 3057,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/update_stock_list.py",
+      "sha256": "4e5e5ff71e20e0fbeddc237bccf1c2e7fc1cf4d6529ac723996e077bac4ed190",
+      "bytes": 3397,
+      "mode": "0o775"
+    },
+    {
+      "path": "current/update_us_stock_list.py",
+      "sha256": "1c21010893ca96847dee6aad7a377332ccf5b69993acb90be4e43482fab5cf6e",
+      "bytes": 1879,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/us_account_read.py",
+      "sha256": "3425aef155f068d3c7e8192d19e975dd86587c52fb1fff12e38666f574732fb7",
+      "bytes": 2115,
+      "mode": "0o664"
+    },
+    {
+      "path": "current/us_strategy_api.py",
+      "sha256": "2d02c84fd1645fd44bc474361f878d90b6caa78a9b2bd80a043777eb0c6bcff2",
+      "bytes": 3916,
+      "mode": "0o644"
+    },
+    {
+      "path": "current/virtual_profit_report.py",
+      "sha256": "a0e622e9eb7217a2bb71164f61f48d556cc87118460231adec9be848d955b17c",
+      "bytes": 1865,
+      "mode": "0o644"
+    },
+    {
+      "path": "dashboard/dist/index.html",
+      "sha256": "b638795927fac90829da20ba52d35ef95eb936f7b3383a30e4f68e30901a93ed",
+      "bytes": 351030,
+      "mode": "0o644"
+    },
+    {
+      "path": "dashboard/dist/stock-list.js",
+      "sha256": "a961066d3c50ff3da81ead17dacd91d62bfe04c102d6f933459887853237a2ec",
+      "bytes": 74756,
+      "mode": "0o664"
+    },
+    {
+      "path": "root/dashboard_gateway.py",
+      "sha256": "8328321bcdf4573e276292499f26be0b0496786bdf93e93ca6ff13f6df2f1812",
+      "bytes": 7106,
+      "mode": "0o664"
+    }
+  ],
+  "excluded": [
+    "credential files",
+    "databases",
+    "old .before/.bak files",
+    "logs",
+    "account snapshots"
+  ],
+  "note": "Original checksums refer to the encrypted private capture; dashboard TOKEN removed and gateway adjusted in this working snapshot."
+}
