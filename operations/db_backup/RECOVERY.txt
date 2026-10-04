@@ -1,0 +1,78 @@
+거래 DB 외부 백업 및 복구 운영 안내
+적용일: 2026-10-04
+
+1. 운영 구성
+AWS 계정 638944320935 / 서울 ap-northeast-2
+비공개 버킷: kiwoom-db-backup-638944320935-apne2
+서버: kiwoom-paper-seoul
+매시간 한국시간 05분 + 최대 60초 지연에 systemd timer 실행.
+서버 재부팅 후에도 timer가 활성화되며 놓친 실행은 복귀 후 수행한다.
+매시간 백업은 3일 보관. 매일 01시 실행본은 daily에도 저장하여 30일 보관.
+매월 1일 01시 실행본은 monthly에도 저장하여 366일 보관.
+그 시각 서버가 꺼져 있으면 일별/월별 사본은 생성되지 않을 수 있다.
+S3 만료는 즉시 삭제가 아니라 수명 주기 처리 시점에 적용된다.
+버전 관리가 켜져 있으며 비현재 버전은 추가 7일 뒤 만료한다.
+장애가 없으면 복구 기준 시점 간격은 약 1시간이다.
+
+2. 대상과 보호
+SQLite 5개: auto-trading, signal-validation, manual-orders,
+trading-control, kakao-notifications (모두 .sqlite3).
+실행 중인 DB를 읽기 전용으로 열고 SQLite backup API로 스냅샷을 만든다.
+DB별 무결성, 외래 키, 테이블별 행 수, SHA-256을 검증한다.
+DB별 일관성만 보장한다. 5개 DB 전체가 동일 시각인 원자적 백업은 아니다.
+CMS AES-256-GCM + RSA 공개키로 클라이언트 암호화한 뒤 HTTPS로 업로드한다.
+S3에는 추가 AES256 서버 암호화와 버전 관리, 공개 접근 차단, HTTP 거부를 적용했다.
+서버 계정 kiwoom-db-backup-writer는 해당 버킷의 PutObject와
+Kiwoom/Backup 네임스페이스 지표 전송만 가능하다. 읽기/삭제 권한은 없다.
+
+3. 상태 표시
+대시보드 하단 거래 데이터 백업 카드: 정상 / 실패 / 2시간 이상 지연 /
+첫 백업 대기 / 상태 확인 불가. 화면이 열려 있을 때 1분마다 갱신.
+로그인된 세션만 GET /v1/backup/status 조회 가능. 미인증 요청은 401.
+서버 상태 파일: /opt/kiwoom/backup-status/status.json
+상태는 S3의 확인된 업로드 결과를 기준으로 기록한다.
+CloudWatch KiwoomDatabaseBackupMissing 알람도 존재하지만 알림 전송은 꺼져 있다.
+카카오톡·메일 알림은 보내지 않는다. 대시보드가 닫혀 있으면 사용자 알림도 없다.
+
+4. 점검
+sudo systemctl status kiwoom-db-backup.timer
+sudo systemctl status kiwoom-db-backup.service
+sudo journalctl -u kiwoom-db-backup.service --since today
+sudo systemctl start kiwoom-db-backup.service
+마지막 명령은 백업만 즉시 실행하며 매매 서비스를 변경하지 않는다.
+서비스 자체는 완료 후 inactive(dead)가 정상이고 timer는 active(waiting)여야 한다.
+원본 DB 폴더는 백업 서비스에서 읽기 전용이다.
+서버 비밀 파일: /opt/kiwoom/secrets/db-backup-writer.json 및 db-backup-config.json
+설치 스크립트는 신규 구성을 위한 것이다. 기존 자격정보가 있으면 중단한다.
+provision_aws.py도 기존 버킷/사용자 발견 시 중단한다. 재실행으로 덮어쓰지 않는다.
+
+5. 복구 키 보관 — GitHub에는 없음
+이 프로젝트의 .private-backups/db-recovery/recovery-private.pem
+및 private-key-passphrase 두 파일이 복호화에 필요하다.
+현재 두 파일은 이 Mac에 있으므로 개인키는 별도 암호화된 외장 매체에,
+암호는 비밀번호 관리자 등에 따로 보관해야 한다. 둘을 잃으면 복구할 수 없다.
+공개 인증서 recovery-public.crt만 GitHub와 서버에 존재한다.
+키를 교체하더라도 이전 백업 보관 기간 동안 이전 개인키를 유지해야 한다.
+
+6. 오프라인 복구 시험
+관리 권한이 있는 AWS 세션으로 S3의 원하는 .cms 객체를 다운로드한다.
+가능하면 객체 버전 ID를 지정하고 업로드 당시 SHA-256과 일치하는지 확인한다.
+서버 업로드 전용 자격정보로는 다운로드할 수 없다.
+프로젝트 루트에서:
+python3 operations/db_backup/restore_test.py --archive /안전한/경로/backup.cms --key .private-backups/db-recovery/recovery-private.pem --passphrase .private-backups/db-recovery/private-key-passphrase --destination .private-backups/db-recovery/새로운-복구시험폴더
+새 폴더만 허용하며 /opt/kiwoom 복구는 금지한다.
+검증 후 복구본의 실제·가상 매매와 알림을 비활성화한다. 서비스를 시작하지 않는다.
+restore-verification.json이 verified=true인지 확인한다.
+실제 장애 복구는 이 시험과 별개다. 먼저 매매를 중지하고 현재 원본을 보존한 뒤,
+증권사 계좌·미체결·체결 결과와 대조하여 중복 주문 위험을 해소한 후 사람이 재개한다.
+이 도구는 운영 DB를 덮어쓰거나 실전 주문을 자동 재개하지 않는다.
+
+7. 2026-10-04 검증 결과
+첫 성공 18:19:23 한국시간. 5개 DB, 암호화 객체 56,282바이트.
+S3 객체:
+hourly/2026/10/04/20261004T091923Z-7b03d1308b9c4ab29ef3cd457d6c1928.cms
+SHA256: 44462df94ba2ae5ecdba361b82b63974d3e5197a9853d28c84296b217ac25346
+S3에서 내려받아 해시 일치, 5개 DB 무결성/행 수 일치, 복구본 매매·알림 비활성화 확인.
+백업 전용 IAM 정책 시뮬레이션: PutObject 허용 / GetObject·DeleteObject 거부.
+상태 API 인증 확인 및 실제 대시보드에서 정상/마지막 성공 시각 표시 확인.
+거래 worker 재시작이나 운영 매매 설정 변경 없이 백업 timer와 대시보드만 적용.
