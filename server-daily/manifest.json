@@ -7,8 +7,8 @@
     },
     {
       "path": "backup-tools/backup_code.py",
-      "sha256": "2161dc69de5fe2a522d658339c2420725832bef7ee8460eff85f8ceeaa52f0fc",
-      "bytes": 7334
+      "sha256": "4d27616dd2225bd21234ce78135136ebb65ec0511a5373e529e5d4bbfdd9257f",
+      "bytes": 7533
     },
     {
       "path": "backup-tools/check_repository_secrets.py",
@@ -196,6 +196,11 @@
       "bytes": 17753
     },
     {
+      "path": "current/stock-list.json",
+      "sha256": "e1f74a4f3a7c8e9baf518e2ffadca6e711c3fe93e9f1e336d8c235b4229453b5",
+      "bytes": 132794
+    },
+    {
       "path": "current/strategy_api.py",
       "sha256": "32e9ad8273476d991be174679fc9fd942842fa48dadb39fb7787be203c9ea4f5",
       "bytes": 6183
@@ -309,6 +314,11 @@
       "path": "current/update_us_stock_list.py",
       "sha256": "1c21010893ca96847dee6aad7a377332ccf5b69993acb90be4e43482fab5cf6e",
       "bytes": 1879
+    },
+    {
+      "path": "current/us-stock-list.json",
+      "sha256": "835f959be71f295a1352fc7841c6a726e72d4005cd6bf76643baee6460a65308",
+      "bytes": 2634594
     },
     {
       "path": "current/us_account_read.py",
