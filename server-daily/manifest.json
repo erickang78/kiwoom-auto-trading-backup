@@ -317,8 +317,8 @@
     },
     {
       "path": "current/us-stock-list.json",
-      "sha256": "835f959be71f295a1352fc7841c6a726e72d4005cd6bf76643baee6460a65308",
-      "bytes": 2634594
+      "sha256": "be913407c7de24e5989a44bbb9f2e83234800045fc401525bf40d2f18696e56d",
+      "bytes": 2636968
     },
     {
       "path": "current/us_account_read.py",
@@ -337,8 +337,8 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "6f311883f0026cdd2949149dde6152bd6d6568115433995654b8808424ed8e98",
-      "bytes": 350966
+      "sha256": "4ec9926cb767793297635c728f4a6a066b94be178fbee4d4a7cd0b952d565945",
+      "bytes": 351203
     },
     {
       "path": "dashboard/dist/stock-list.js",
@@ -352,8 +352,13 @@
     },
     {
       "path": "root/dashboard_gateway.py",
-      "sha256": "a00d93ce46150a0fa61bd15bb2f66137df1f43d8fd31c7e2be366988f5d666a8",
-      "bytes": 7533
+      "sha256": "3f5ccb738c882704f0a4c64bc89248a4fe2ee8a4105fe08125790c5933b31543",
+      "bytes": 8587
+    },
+    {
+      "path": "root/tenant_auth.py",
+      "sha256": "4712e4165c4cec842d0e2412df2ef43aee3bdc67c44b79daef93884e07d61947",
+      "bytes": 5438
     }
   ],
   "excluded": [
