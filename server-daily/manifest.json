@@ -27,7 +27,7 @@
     },
     {
       "path": "config/Caddyfile",
-      "sha256": "19d89df7d029c50dc46d0ad3ba38c24f630dc0c877d8c27796b512340b67d7a0",
+      "sha256": "4464b02a4e15c5cde6f7248664fc392ba88268d00c9a62296290acdd97678c24",
       "bytes": 235
     },
     {
@@ -79,6 +79,11 @@
       "path": "config/systemd/moa-real-performance.service",
       "sha256": "412e9d6eb7cc6ffa691781bbb885f622497039f7d02dc628d2f6b1f7ff448131",
       "bytes": 401
+    },
+    {
+      "path": "config/systemd/moa-shared-login.service",
+      "sha256": "39755881247828b9cd189d5dbef0f726ac390380552b7a91e6851b7645413310",
+      "bytes": 652
     },
     {
       "path": "config/systemd/moa-signal-validation.service",
@@ -197,8 +202,8 @@
     },
     {
       "path": "current/stock-list.json",
-      "sha256": "e1f74a4f3a7c8e9baf518e2ffadca6e711c3fe93e9f1e336d8c235b4229453b5",
-      "bytes": 132794
+      "sha256": "b097c1de7a3897ad89ad1cf27085a6cb5d20d8ed43688cb12ea0450d06753168",
+      "bytes": 132735
     },
     {
       "path": "current/strategy_api.py",
@@ -317,7 +322,7 @@
     },
     {
       "path": "current/us-stock-list.json",
-      "sha256": "be913407c7de24e5989a44bbb9f2e83234800045fc401525bf40d2f18696e56d",
+      "sha256": "51ed0f9d0e66a25b45b9d357d3b130829d52a967d6b7f3ce0678902169771066",
       "bytes": 2636968
     },
     {
