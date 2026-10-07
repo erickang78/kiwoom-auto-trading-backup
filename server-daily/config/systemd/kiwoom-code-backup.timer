@@ -1,5 +1,5 @@
 [Unit]
-Description=Daily code backup at 01:10 Korea time
+Description=Encrypted LOCAL ONLY code backup at 01:10:00 KST
 [Timer]
 OnCalendar=*-*-* 01:10:00 Asia/Seoul
 AccuracySec=1s

@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 def build(db, market, strategy='all'):
     held = {}; sales = []; warnings = []
-    rows = db.execute('SELECT * FROM intents WHERE market=? ORDER BY id', (market,)).fetchall()
+    rows = __import__('manual_execution_ledger').execution_rows(db,market)
     def amount(value):
         v = Decimal(str(value))
         if not v.is_finite() or v < 0: raise ValueError('amount')

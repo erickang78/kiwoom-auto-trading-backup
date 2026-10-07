@@ -11,14 +11,24 @@
       "bytes": 7533
     },
     {
+      "path": "backup-tools/backup_code_github.py",
+      "sha256": "f34a369d36ec2371d07e336e95a2e0c44d414e66a1b89559f5396604a1f0572d",
+      "bytes": 3232
+    },
+    {
+      "path": "backup-tools/backup_local.py",
+      "sha256": "e6904fee419cdb771fa5e7264dc6bc6b3249bf846358bdbc27ce026cdbb8f1d6",
+      "bytes": 5858
+    },
+    {
       "path": "backup-tools/check_repository_secrets.py",
       "sha256": "fda44b68204fbc01598cf38862a07a92330bc4edc3098b2ceb939054b6c65fa0",
       "bytes": 2270
     },
     {
       "path": "backup-tools/dashboard-status.js",
-      "sha256": "9237e9af01cc1a864ea4b10220499034a847ccac4c355122ec1889c43bbd6f0e",
-      "bytes": 2491
+      "sha256": "59b66576c035be8a33a155fe8eecaccb9aa1f52d3cf337f9739cbfd13fc3fa9e",
+      "bytes": 2185
     },
     {
       "path": "backup-tools/recovery-public.crt",
@@ -26,29 +36,49 @@
       "bytes": 1505
     },
     {
-      "path": "config/Caddyfile",
-      "sha256": "4464b02a4e15c5cde6f7248664fc392ba88268d00c9a62296290acdd97678c24",
-      "bytes": 235
+      "path": "config/nginx/nginx.conf",
+      "sha256": "4869cddce1030ceffb99bf88b1a64a0ec2b5d51c0c2377958f48533bae320522",
+      "bytes": 1447
+    },
+    {
+      "path": "config/nginx/sites-enabled/default",
+      "sha256": "ce0901350a021608139b5639cf4ccd7717bef8c3a9e4f79031eb46386b67b03f",
+      "bytes": 2412
+    },
+    {
+      "path": "config/nginx/sites-enabled/kiwoom-login",
+      "sha256": "dd724ea54d1a1c552700d8335dc2e61a217136332c1eb2ec130d3da4737f2a12",
+      "bytes": 1038
     },
     {
       "path": "config/systemd/kiwoom-code-backup.service",
-      "sha256": "72c32c9e6e1c52772466081b12bb84c956da39125144775707ea00aa2bc5bc65",
-      "bytes": 456
+      "sha256": "6088898cb02d8a5afe08ce1308107c14df84f0f6802766c6407629040e429749",
+      "bytes": 380
     },
     {
       "path": "config/systemd/kiwoom-code-backup.timer",
-      "sha256": "b64b8b977194efc5d82aa29772f861907a3dba046bef1a0f9b83a2f82a80bcdc",
-      "bytes": 198
+      "sha256": "a0534063df7631a6af51c6f650a36c655639bed39d2bc31a9e711f85e406db7d",
+      "bytes": 209
     },
     {
       "path": "config/systemd/kiwoom-db-backup.service",
-      "sha256": "6a3adf0ecd9f118245116a0eaffdcb69603b54f7d738ab470e3f6a749052472c",
-      "bytes": 614
+      "sha256": "308ecc4e6e69c235e40d7aa1b2e94dbe0f52db14eb4451b7930f9b83f4da7daa",
+      "bytes": 368
     },
     {
       "path": "config/systemd/kiwoom-db-backup.timer",
-      "sha256": "34d1472a24b2b0abfcf5d16e693e810bc603081878fb4af35c296872a7ed2490",
-      "bytes": 203
+      "sha256": "70b26245362d0c97fde6043d152b900656e26d1e89ac7345c7821d26af231183",
+      "bytes": 210
+    },
+    {
+      "path": "config/systemd/kiwoom-member-backup.service",
+      "sha256": "fa896f839a39d9a8797869514b55557abbd5ceca78241dab84670fcd9c8cb2b7",
+      "bytes": 368
+    },
+    {
+      "path": "config/systemd/kiwoom-member-backup.timer",
+      "sha256": "5aec9103590dad1910c6137246ed5283d722229a044df406785f58c357cf16f5",
+      "bytes": 214
     },
     {
       "path": "config/systemd/kiwoom-refresh.service",
@@ -56,7 +86,7 @@
       "bytes": 459
     },
     {
-      "path": "config/systemd/kiwoom-refresh.service.d/order-state.conf",
+      "path": "config/systemd/kiwoom-refresh.service.d/90-state-db-access.conf",
       "sha256": "c83f2202330fe29629ccd741fa6d736974f60d08b4e234c890e42c225a225b4b",
       "bytes": 43
     },
@@ -76,9 +106,14 @@
       "bytes": 509
     },
     {
-      "path": "config/systemd/moa-real-performance.service",
-      "sha256": "412e9d6eb7cc6ffa691781bbb885f622497039f7d02dc628d2f6b1f7ff448131",
-      "bytes": 401
+      "path": "config/systemd/moa-order-cleanup.service",
+      "sha256": "882237f2377a49f75d54e080c05c7a565c0cfc2c6d10917372c94fb68dbde8a5",
+      "bytes": 463
+    },
+    {
+      "path": "config/systemd/moa-order-cleanup.timer",
+      "sha256": "6890767786334c46509fefee05ccf9a9e086000ea20a34aa76650e5df0924e39",
+      "bytes": 213
     },
     {
       "path": "config/systemd/moa-shared-login.service",
@@ -97,33 +132,43 @@
     },
     {
       "path": "current/auto_performance.py",
-      "sha256": "fdd6e967963f27c43084fcbb0f4e8f78375eddcc4354077da2f7c5a9acde6d0f",
-      "bytes": 2978
+      "sha256": "bc4c083d76f0e0009c4391ca32e68539da039caf7b850264c8f7b5db2012e877",
+      "bytes": 2943
     },
     {
       "path": "current/auto_performance_history.py",
-      "sha256": "3cb57fc361df3e79f86d1be8a781520691d91dcdbb72cc6fa5e36721136e2eb2",
-      "bytes": 1994
+      "sha256": "8b97f38e4277567401a1baa0ebb13bef0881909c23f125e9c4322faab1668b14",
+      "bytes": 2096
+    },
+    {
+      "path": "current/auto_performance_net.py",
+      "sha256": "438c5520780474451708255d69ac1db469d4da49c3ba92312b97523fd2ba58f0",
+      "bytes": 6742
     },
     {
       "path": "current/auto_performance_period.py",
-      "sha256": "267dae5086a60dbef41226bcef50c17775218f2aa7605698b1dca9192ac5f2f6",
-      "bytes": 3392
+      "sha256": "6941187289633adccde7d9cb53087a2962d634e4b0683fe7a4aaae2ed8c1a86c",
+      "bytes": 8058
     },
     {
       "path": "current/auto_recovery.py",
-      "sha256": "bdf77f76313e445936d0868b3b0e6b98bf42dcdb67e13ed67133ad635eb447bd",
-      "bytes": 6803
+      "sha256": "63e8376bb731146b48b7cf29fe84196ce935c9c49407b8605b85a82f58542b4f",
+      "bytes": 6984
+    },
+    {
+      "path": "current/auto_sale_profit.py",
+      "sha256": "2e002a9f6dc7081328f55cf72f9e2147e52a16bf71a476c555ccf3b27f3d4f66",
+      "bytes": 2045
     },
     {
       "path": "current/auto_trading.py",
-      "sha256": "93d046ce90f31696f10d797d24862e6857ee1ab4b8e4ee6c6818c9eb5645af55",
-      "bytes": 31508
+      "sha256": "401fc5cb8b7db8b52b98031e9a8edc928ab88b4c159c0f4fcce04b4170cd761b",
+      "bytes": 37848
     },
     {
       "path": "current/broker_read.py",
-      "sha256": "0d1349f2c1dec9a7e5f252002998b716689a5588d264d0179d1aa2fba569382c",
-      "bytes": 6709
+      "sha256": "640587b057c4a8db2b4cd1538932b366802dab0f23a920019e9879714e7cae17",
+      "bytes": 6743
     },
     {
       "path": "current/credentials.py",
@@ -131,9 +176,19 @@
       "bytes": 2178
     },
     {
+      "path": "current/expired_order_cleanup.py",
+      "sha256": "10175a919c74e392dfb273208abf4d6c8a24df375b023b1f68b9c2965c214fbf",
+      "bytes": 8024
+    },
+    {
       "path": "current/kakao_notifications.py",
-      "sha256": "f198a86fc08659721eeea6643b0dc2a314ef7e5d4f5d3ca091cb589ec42aa0d4",
-      "bytes": 12782
+      "sha256": "8691cc4c4b275417d981e206a14c77272afca49575c4ed6ed546880559620e2e",
+      "bytes": 12748
+    },
+    {
+      "path": "current/manual_execution_ledger.py",
+      "sha256": "1aded4fef7baa0c5e2858aea76c13c027f46a3810f0a16535ca3b899a3f3bf5e",
+      "bytes": 7547
     },
     {
       "path": "current/mock_after_buy_once.py",
@@ -172,8 +227,8 @@
     },
     {
       "path": "current/real_profit_report.py",
-      "sha256": "54b0526dcc312584bcbcbf80057f25f39788741af119781049717507b6e7d797",
-      "bytes": 3436
+      "sha256": "ce1eef60737dce6dbb975b767c59a32c3269b4fc7ccadcaf9ad638bd5be67d61",
+      "bytes": 3415
     },
     {
       "path": "current/real_read.py",
@@ -197,8 +252,8 @@
     },
     {
       "path": "current/signal_validation.py",
-      "sha256": "b02d86601d92baad28e6e61553bd89e76869b689056df047ef55bacb291f751d",
-      "bytes": 17753
+      "sha256": "2fe2950c26c56086d5c481af381a5aabb6daa825125f07799adcd6e0b206ce99",
+      "bytes": 18024
     },
     {
       "path": "current/stock-list.json",
@@ -209,6 +264,11 @@
       "path": "current/strategy_api.py",
       "sha256": "32e9ad8273476d991be174679fc9fd942842fa48dadb39fb7787be203c9ea4f5",
       "bytes": 6183
+    },
+    {
+      "path": "current/strategy_budget.py",
+      "sha256": "f211fd99216aeab52247f4e642f198b9ad4ee057c213ad48a15258763ca8de15",
+      "bytes": 8158
     },
     {
       "path": "current/test_app.py",
@@ -246,6 +306,11 @@
       "bytes": 1904
     },
     {
+      "path": "current/test_expired_order_cleanup.py",
+      "sha256": "dc26205af8ca7e07f1332ae87c2054c5ddc44ea75927489d26c9df035e305a57",
+      "bytes": 6794
+    },
+    {
       "path": "current/test_kakao_notifications.py",
       "sha256": "8a8c6271a260634dc0992dfa89d21404c5de66ad2b889a91a3ab77014c4c645e",
       "bytes": 5770
@@ -261,6 +326,11 @@
       "bytes": 2060
     },
     {
+      "path": "current/test_real_quantity_rules.py",
+      "sha256": "a8cb443ca78e431f6b96d434567a466f8493bf6ccef4004ba1dd1c90b6dd7db5",
+      "bytes": 2923
+    },
+    {
       "path": "current/test_signal_history.py",
       "sha256": "85cee584c21f488142c44e43ac4ad4eb0495b5209278a6505cad8343a3b75f3b",
       "bytes": 1902
@@ -272,8 +342,8 @@
     },
     {
       "path": "current/test_signal_validation.py",
-      "sha256": "df11d444c4b01345a1cbe6fab9d9c87c4442e5d2b025e30e39866dc4eb5a6304",
-      "bytes": 12032
+      "sha256": "a8f9e848025985d1694f169d713a61c495c0e8e5154af493e59113fe089affe5",
+      "bytes": 12033
     },
     {
       "path": "current/test_trade_sources.py",
@@ -342,8 +412,8 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "4ec9926cb767793297635c728f4a6a066b94be178fbee4d4a7cd0b952d565945",
-      "bytes": 351203
+      "sha256": "c45563c8e914d0963099d400529bfc02da1f3e0f16de48c6d68bc28d2342a6dc",
+      "bytes": 355817
     },
     {
       "path": "dashboard/dist/stock-list.js",
@@ -352,8 +422,8 @@
     },
     {
       "path": "root/backup_status.py",
-      "sha256": "32aec98ad584076bf92c54ac9edf1ce9ec62f6a716d473422ecdafea0e64f3ab",
-      "bytes": 1605
+      "sha256": "1f2490ee93b5ee32303e51d09eb2f994b37d5608f5e2e80233b859cf6b40e16d",
+      "bytes": 4061
     },
     {
       "path": "root/dashboard_gateway.py",
@@ -364,6 +434,41 @@
       "path": "root/tenant_auth.py",
       "sha256": "4712e4165c4cec842d0e2412df2ef43aee3bdc67c44b79daef93884e07d61947",
       "bytes": 5438
+    },
+    {
+      "path": "shared-router/account_settings.py",
+      "sha256": "1ba2de828cef9163bfc5fac2464e2a1399bd2f83dc6034fc32421e5dd8262e96",
+      "bytes": 15051
+    },
+    {
+      "path": "shared-router/assets/pilot-001/index.html",
+      "sha256": "e4c57e03c3bd92169fd214242d13ee37d916aca6c88f178003a006ae97ac7350",
+      "bytes": 5638
+    },
+    {
+      "path": "shared-router/rollback-readonly-api-20261006/shared_gateway.py",
+      "sha256": "5fadcd9cc79fa84bf26481d7e1decadcd72074d40b04eb43c50b5eac55180980",
+      "bytes": 31069
+    },
+    {
+      "path": "shared-router/shared_auth.py",
+      "sha256": "3878b1034f5df7872d22b8f97e82803e1f88ea8b24d0b031f687e7b571ec0671",
+      "bytes": 7879
+    },
+    {
+      "path": "shared-router/shared_gateway.py",
+      "sha256": "2544dc38e1765ecdd0ae272381cc1cce65e3d2656f9836cf4a0e16e6fe547d11",
+      "bytes": 37512
+    },
+    {
+      "path": "shared-router/tenant_auth.py",
+      "sha256": "4712e4165c4cec842d0e2412df2ef43aee3bdc67c44b79daef93884e07d61947",
+      "bytes": 5438
+    },
+    {
+      "path": "shared-router/test_account_settings.py",
+      "sha256": "5530712ae9930b1e7b60920bf3500fab111a83cf1d607ec731625dfdfecabe55",
+      "bytes": 1142
     }
   ],
   "excluded": [

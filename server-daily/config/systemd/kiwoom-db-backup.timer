@@ -1,8 +1,8 @@
 [Unit]
-Description=Daily private trading database backup
+Description=Encrypted LOCAL ONLY trading backup at 01:05:00 KST
 [Timer]
 OnCalendar=*-*-* 01:05:00 Asia/Seoul
-RandomizedDelaySec=60
+AccuracySec=1s
 Persistent=true
 Unit=kiwoom-db-backup.service
 [Install]

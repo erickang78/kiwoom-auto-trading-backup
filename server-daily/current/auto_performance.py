@@ -4,7 +4,7 @@ from decimal import Decimal
 
 def cumulative(db, market, strategy, positions):
     buys = Decimal(0); realized = Decimal(0); closed = wins = 0; held = {}
-    rows = db.execute('SELECT * FROM intents WHERE market=? AND strategy=? ORDER BY id', (market,strategy)).fetchall()
+    rows = __import__('manual_execution_ledger').execution_rows(db,market,strategy)
     try:
         for r in rows:
             if r['status'] in ('unknown','reconcile_error'):

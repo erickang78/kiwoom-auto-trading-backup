@@ -7,7 +7,7 @@ from urllib.error import HTTPError, URLError
 DB = Path('/opt/kiwoom/state/kakao-notifications.sqlite3')
 TRADES = Path('/opt/kiwoom/state/auto-trading.sqlite3')
 SIGNALS = Path('/opt/kiwoom/state/signal-validation.sqlite3')
-SITE = 'https://3-34-249-112.sslip.io/'
+SITE = 'https://13-125-8-5.sslip.io/'
 NAMES = dict(trend='추세추종', breakout='돌파매매', pullback='눌림목', reversion='평균회귀', momentum='모멘텀')
 class KakaoError(ValueError): pass
 
@@ -102,7 +102,7 @@ def control(body,path=DB,trades=TRADES,call=api,now=None,signals=SIGNALS):
             c={k:v for k,v in c.items() if k in ('client_id','client_secret')};baseline(db,trades,signals);save(db,c)
         elif action=='test':
             if not c.get('connected'):raise KakaoError('kakao_reconnect_required')
-            send(db,c,'[연결 테스트] 실제매매·가상매매 매수·매도 체결 알림이 연결되었습니다. 국내·미국 시장에 적용됩니다.',call)
+            send(db,c,'[연결됨] 카카오톡 테스트 메시지입니다. 매수·매도 체결 알림 연결을 확인합니다.',call)
         elif action!='status':raise KakaoError('kakao_invalid_action')
         return public(db,c)
 

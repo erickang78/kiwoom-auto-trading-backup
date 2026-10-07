@@ -36,7 +36,7 @@ class Client:
 
     def _post(self, path, body, headers):
         req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
-                                     headers={'Content-Type': 'application/json;charset=UTF-8', **headers})
+                                     headers={'User-Agent': 'MoaDashboard/1.0', 'Content-Type': 'application/json;charset=UTF-8', **headers})
         try:
             with self.open(req, timeout=20) as response:
                 data = json.load(response)

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run expired order cleanup daily at 16:00 Korea time
+
+[Timer]
+OnCalendar=*-*-* 16:00:00 Asia/Seoul
+AccuracySec=1s
+Persistent=true
+Unit=moa-order-cleanup.service
+
+[Install]
+WantedBy=timers.target
