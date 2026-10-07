@@ -1,17 +1,32 @@
 (()=>{
- const settings=document.getElementById('panel-settings');if(!settings||settings.querySelector('#db-backup-status'))return;
- const card=document.createElement('section');card.id='db-backup-status';card.style.cssText='margin:20px 0;padding:18px;border:1px solid #dbe3e9;border-radius:16px;background:#fff;color:#344256;font-size:13px;line-height:1.7;box-sizing:border-box';settings.append(card);
+ const settings=document.getElementById('panel-settings');
+ if(!settings||settings.querySelector('#db-backup-status'))return;
+ const serverCard=document.getElementById('server-resources');
+ const backupCard=document.createElement('section');backupCard.id='db-backup-status';backupCard.style.cssText='margin:20px 0;padding:18px;border:1px solid #dbe3e9;border-radius:16px;background:#fff;color:#344256;font-size:13px;line-height:1.7;box-sizing:border-box';
+ const historyCard=document.createElement('section');historyCard.id='settings-change-history';historyCard.style.cssText=backupCard.style.cssText;
+ const tabs=document.createElement('div');tabs.id='settings-subtabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','설정 항목');tabs.style.cssText='display:flex;gap:8px;margin:16px 0 18px;padding:5px;border-radius:12px;background:#edf2f5';
+ const serverPanel=document.createElement('div');serverPanel.id='settings-server-panel';serverPanel.setAttribute('role','tabpanel');serverPanel.setAttribute('aria-labelledby','settings-server-tab');
+ const backupPanel=document.createElement('div');backupPanel.id='settings-backup-panel';backupPanel.setAttribute('role','tabpanel');backupPanel.setAttribute('aria-labelledby','settings-backup-tab');backupPanel.hidden=true;
+ const historyPanel=document.createElement('div');historyPanel.id='settings-history-panel';historyPanel.setAttribute('role','tabpanel');historyPanel.setAttribute('aria-labelledby','settings-history-tab');historyPanel.hidden=true;
+ const makeTab=(id,label,target)=>{const b=document.createElement('button');b.type='button';b.id=id;b.setAttribute('role','tab');b.setAttribute('aria-controls',target);b.setAttribute('aria-selected','false');b.tabIndex=-1;b.textContent=label;b.style.cssText='flex:1;min-height:42px;border:1px solid transparent;border-radius:9px;background:transparent;color:#52657a;font:inherit;font-size:14px;font-weight:700;cursor:pointer';return b;};
+ const serverTab=makeTab('settings-server-tab','서버정보','settings-server-panel');
+ const backupTab=makeTab('settings-backup-tab','백업내역','settings-backup-panel');
+ const historyTab=makeTab('settings-history-tab','수정이력','settings-history-panel');
+ tabs.append(serverTab,backupTab,historyTab);
+ const intro=settings.querySelector('.intro');if(intro)intro.after(tabs);else settings.prepend(tabs);
+ settings.append(serverPanel,backupPanel,historyPanel);
+ if(serverCard)serverPanel.append(serverCard);
+ backupPanel.append(backupCard);historyPanel.append(historyCard);
+ const activate=(which,focus=false)=>{const isServer=which==='server',isBackup=which==='backup';serverPanel.hidden=!isServer;backupPanel.hidden=!isBackup;historyPanel.hidden=which!=='history';for(const [tab,active] of [[serverTab,isServer],[backupTab,isBackup],[historyTab,which==='history']]){tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;tab.style.background=active?'#fff':'transparent';tab.style.borderColor=active?'#d4e1e7':'transparent';tab.style.color=active?'#174f43':'#52657a';}if(isServer)document.dispatchEvent(new Event('server-status-open'));if(focus)(isServer?serverTab:isBackup?backupTab:historyTab).focus();};
+ serverTab.addEventListener('click',()=>activate('server'));backupTab.addEventListener('click',()=>activate('backup'));historyTab.addEventListener('click',()=>activate('history'));
+ tabs.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();activate(e.target===serverTab?'backup':e.target===backupTab?'history':'server',true);}else if(e.key==='Home'){e.preventDefault();activate('server',true);}else if(e.key==='End'){e.preventDefault();activate('history',true);}});
+ activate('server');settings.dataset.settingsSubtabs='ready';
  const labels={ok:'백업 완료',failed:'백업 실패',stale:'백업 지연',never:'백업 기록 없음',unavailable:'상태 확인 불가'};
  const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const when=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',hour12:false})+' KST':'없음';
- function render(data){
-  const rows=[['거래데이터 백업',data,'01:05'],['회원데이터 백업',data.members||{},'01:08'],['코드 백업',data.code||{},'01:10']];
-  card.innerHTML='<strong style="font-size:16px">백업 내역</strong><p style="margin:6px 0 12px;color:#66758a">'+escape(data.storage_notice||'서버 내 암호화 백업')+'</p>'+rows.map(([name,d,time])=>{
-   const count=d.database_count?'DB '+Number(d.database_count)+'개':d.file_count?'파일 '+Number(d.file_count)+'개':'';
-   const check=d.integrity==='ok'?' · 무결성 정상':d.secret_scan==='passed'?' · 비밀정보 검사 통과':'';
-   return '<div style="border-top:1px solid #e4e9ee;padding:12px 0"><strong>'+name+'</strong> <span style="color:'+(d.status==='ok'?'#147a67':'#b45309')+'">'+escape(labels[d.status]||labels.unavailable)+'</span><div>마지막 성공: '+escape(when(d.last_success))+'</div><small style="color:#66758a">매일 '+time+' KST'+(count?' · '+count:'')+check+(d.github?.status==='ok'?' · GitHub 백업 완료: '+escape(when(d.github.last_success)):'')+'</small></div>';
-  }).join('');
- }
- async function refresh(){if(document.hidden)return;try{const r=await fetch('/v1/backup/status',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();render(await r.json());}catch(e){render({status:'unavailable'});}}
- refresh();setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh);
+ function renderBackup(data){const rows=[['거래데이터 백업',data,'01:05'],['회원데이터 백업',data.members||{},'01:08'],['코드 백업',data.code||{},'01:10']];backupCard.innerHTML='<strong style="font-size:16px">백업 내역</strong><p style="margin:6px 0 12px;color:#66758a">'+escape(data.storage_notice||'서버 내 암호화 백업')+'</p>'+rows.map(([name,d,time])=>{const count=d.database_count?'DB '+Number(d.database_count)+'개':d.file_count?'파일 '+Number(d.file_count)+'개':'';const check=(d.integrity==='ok'?' · 무결성 정상':d.secret_scan==='passed'?' · 비밀정보 검사 통과':'')+(d.s3_ok===true?' · S3 업로드 확인':d.s3_ok===false?' · S3 업로드 실패':'');return '<div style="border-top:1px solid #e4e9ee;padding:12px 0"><strong>'+name+'</strong> <span style="color:'+(d.status==='ok'?'#147a67':'#b45309')+'">'+escape(labels[d.status]||labels.unavailable)+'</span><div>마지막 성공: '+escape(when(d.last_success))+'</div><small style="color:#66758a">매일 '+time+' KST'+(count?' · '+count:'')+check+(d.github?.status==='ok'?' · GitHub 백업 완료: '+escape(when(d.github.last_success)):'')+'</small></div>';}).join('');}
+ function renderHistory(data){const highlights=(Array.isArray(data.highlights)?data.highlights:[]).slice().sort((a,b)=>Date.parse(b.modified_at||'')-Date.parse(a.modified_at||'')),items=(Array.isArray(data.items)?data.items:[]).slice().sort((a,b)=>Date.parse(b.modified_at||'')-Date.parse(a.modified_at||''));historyCard.innerHTML='<strong style="font-size:16px">최근 수정 내역</strong><p style="margin:6px 0 12px;color:#66758a">변경 설명과 수정 시각 · 한국시간</p>'+(highlights.length?'<strong>주요 변경</strong>'+highlights.map(item=>'<div style="border-top:1px solid #e4e9ee;padding:10px 0"><strong>'+escape(item.description)+'</strong><div>'+escape(when(item.modified_at))+'</div></div>').join(''):'<p>주요 수정 내역이 없습니다.</p>')+(items.length?'<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">최근 변경 파일</summary>'+items.map(item=>'<div style="border-top:1px solid #e4e9ee;padding:8px 0"><strong>'+escape(item.name||item.path||'파일')+'</strong><div>'+escape(when(item.modified_at))+'</div></div>').join('')+'</details>':'');}
+ async function refreshBackup(){if(document.hidden)return;try{const r=await fetch('/v1/backup/status',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();renderBackup(await r.json());}catch(e){renderBackup({status:'unavailable'});}}
+ async function refreshHistory(){try{const r=await fetch('/v1/backup/changes',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();renderHistory(await r.json());}catch(e){historyCard.innerHTML='<strong style="font-size:16px">최근 수정 내역</strong><p>수정 이력을 불러오지 못했습니다.</p>';}}
+ refreshBackup();refreshHistory();setInterval(refreshBackup,60000);setInterval(refreshHistory,60000);document.addEventListener('visibilitychange',refreshBackup);
 })();

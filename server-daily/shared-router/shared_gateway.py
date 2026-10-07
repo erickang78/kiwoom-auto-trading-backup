@@ -8,6 +8,7 @@ import os
 import secrets
 import importlib.util
 import json
+import datetime
 import re
 import threading
 import time
@@ -38,7 +39,10 @@ READ_ONLY_ACTIONS = {
     "/v1/trading/auto": frozenset({"status", "performance"}),
     "/v1/trading/control": frozenset({"status"}),
     "/v1/market/signal-validation": frozenset({"status"}),
-    "/v1/notifications/kakao": frozenset({'status','setup','authorize','disconnect'}),
+    # Kakao credentials and OAuth are account-level settings. Permit those
+    # explicit actions in dashboard read-only mode while leaving message sends
+    # and tests blocked.
+    "/v1/notifications/kakao": frozenset({"status", "setup", "authorize", "disconnect"}),
 }
 
 
@@ -61,29 +65,6 @@ def read_only_request_allowed(method: str, path: str, body: bytes | None = None)
         return False
     action = payload.get("action", "status")
     return action in READ_ONLY_ACTIONS[path]
-
-
-def server_resources(proc=Path('/proc'), disk_path='/'):
-    """Sanitized host capacity only; no processes, identity or account data."""
-    import datetime
-    import platform
-    mem = {}
-    for line in (proc / 'meminfo').read_text().splitlines():
-        key, value = line.split(':', 1)
-        mem[key] = int(value.split()[0]) * 1024
-    total = mem['MemTotal']
-    available = min(total, mem['MemAvailable'])
-    cpu_model = next((line.split(':', 1)[1].strip() for line in (proc / 'cpuinfo').read_text().splitlines() if line.startswith('model name')), platform.machine())
-    disk = os.statvfs(disk_path)
-    disk_total = disk.f_blocks * disk.f_frsize
-    disk_free = disk.f_bavail * disk.f_frsize
-    return dict(checked_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                cpu_count=os.cpu_count(), cpu_model=cpu_model, architecture=platform.machine(),
-                load_1m=os.getloadavg()[0], memory_total=total, memory_available=available,
-                memory_used=total-available, swap_total=mem.get('SwapTotal',0),
-                swap_used=mem.get('SwapTotal',0)-mem.get('SwapFree',0),
-                disk_total=disk_total, disk_available=disk_free,
-                disk_used=(disk.f_blocks-disk.f_bfree)*disk.f_frsize)
 
 
 class SharedGateway:
@@ -219,9 +200,8 @@ class SharedGateway:
                 tenant = app.tenant_for(user)
                 if not tenant:
                     return self.respond(503, "Tenant unavailable")
-                existing = self.token()
-                extra = {"Set-Cookie": "moa_shared_session=" + existing + "; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax"} if existing else None
-                return self.respond(code, account_page(user["username"], tenant, self.photo_file(user).is_file(), message), extra=extra)
+                session_cookie = "moa_shared_session=" + self.token() + "; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax"
+                return self.respond(code, account_page(user["username"], tenant, self.photo_file(user).is_file(), message), extra={"Set-Cookie": session_cookie})
 
             def token(self):
                 try:
@@ -238,36 +218,14 @@ class SharedGateway:
             def user(self):
                 return app.auth.session_user(self.token())
 
-            def redirect_kakao(self, connected=False):
-                return self.respond(303, extra={"Location": "/account?kakao=" + ("connected" if connected else "failed"), "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "Content-Length": "0"})
-
-
-            def kakao_callback(self, user, query):
-                if not user:
-                    return self.respond(303, extra={"Location": "/login", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "Content-Length": "0"})
-                codes, states = query.get("code", []), query.get("state", [])
-                if "error" in query or len(codes) != 1 or not 1 <= len(codes[0]) <= 1024 or len(states) != 1 or not re.fullmatch(r"[A-Za-z0-9_-]{43}", states[0]):
-                    return self.redirect_kakao()
-                code, body = self.proxy(user, {"action": "exchange", "code": codes[0], "state": states[0]}, capture=True)
-                try:
-                    result = json.loads(body)
-                    connected = code == 200 and isinstance(result, dict) and result.get("connected") is True
-                except (ValueError, TypeError):
-                    connected = False
-                return self.redirect_kakao(connected)
-
-
             def proxy(self, user, kakao_payload=None, capture=False):
-                def deliver(code, body=b"", kind="application/json"):
-                    if capture:
-                        if isinstance(body, str): body = body.encode()
-                        return code, body
-                    return self.respond(code, body, kind)
                 tenant = app.tenant_for(user)
                 if not tenant:
-                    return deliver(503, json.dumps({"error": "tenant_unavailable"}), "application/json")
+                    if capture:
+                        return 503, b'{"error":"tenant_unavailable"}'
+                    return self.respond(503, json.dumps({"error": "tenant_unavailable"}), "application/json")
                 if self.command == "POST" and kakao_payload is None and self.headers.get("Origin") != app.origin:
-                    return deliver(403, "Forbidden")
+                    return self.respond(403, "Forbidden")
                 try:
                     body = json.dumps(kakao_payload).encode() if kakao_payload is not None else self.body() if self.command == "POST" else None
                     if app.read_only_dashboard:
@@ -277,7 +235,9 @@ class SharedGateway:
                             and kakao_payload == {"action": "status"}
                         ) or read_only_request_allowed(self.command, self.path, body)
                         if not allowed:
-                            return deliver(403, json.dumps({"error": "read_only_mode"}), "application/json")
+                            if capture:
+                                return 403, b'{"error":"read_only_mode"}'
+                            return self.respond(403, json.dumps({"error": "read_only_mode"}), "application/json")
                     bearer = Path(tenant["backend_token_file"]).read_text().strip()
                     headers = {"Authorization": "Bearer " + bearer, "Origin": tenant["backend_origin"]}
                     if kakao_payload is not None:
@@ -290,14 +250,30 @@ class SharedGateway:
                         response = conn.getresponse()
                         payload = response.read(1024 * 1024 + 1)
                         if len(payload) > 1024 * 1024:
-                            return deliver(502, json.dumps({"error": "upstream_response_too_large"}).encode())
-                        return deliver(response.status, payload, response.getheader("Content-Type", "application/json"))
+                            if capture:
+                                return 502, b'{"error":"upstream_response_too_large"}'
+                            return self.respond(502, "Upstream response too large")
+                        if capture:
+                            return response.status, payload
+                        self.respond(response.status, payload, response.getheader("Content-Type", "application/json"))
                     finally:
                         conn.close()
                 except ValueError:
-                    return deliver(400, json.dumps({"error": "invalid_request"}).encode())
+                    if capture:
+                        return 400, b'{"error":"invalid_request"}'
+                    self.respond(400, "Invalid request")
                 except (OSError, http.client.HTTPException):
-                    return deliver(502, json.dumps({"error": "upstream_unavailable"}), "application/json")
+                    if capture:
+                        return 502, b'{"error":"upstream_unavailable"}'
+                    self.respond(502, json.dumps({"error": "upstream_unavailable"}), "application/json")
+
+            def redirect(self, location):
+                self.send_response(303)
+                self.send_header("Location", location)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
 
             def backup_status(self, tenant):
                 path = tenant.get("backup_status_file")
@@ -308,9 +284,56 @@ class SharedGateway:
                 spec.loader.exec_module(module)
                 self.respond(200, json.dumps(module.read_status()), "application/json")
 
+            def change_history(self, tenant):
+                if tenant.get("tenant_id") not in (None, "owner"):
+                    return self.respond(403, json.dumps({"error": "owner_only"}), "application/json")
+                roots = (
+                    ("대시보드", Path(tenant["dashboard_root"])),
+                    ("백업도구", Path("/opt/kiwoom/backup-tools")),
+                    ("서버코드", Path("/opt/kiwoom/current")),
+                )
+                allowed = {".py", ".js", ".html", ".css", ".sh", ".service", ".txt", ".md"}
+                items = []
+                for label, root in roots:
+                    if not root.is_dir():
+                        continue
+                    for directory, dirs, files in os.walk(root, followlinks=False):
+                        dirs[:] = [name for name in dirs if not (Path(directory) / name).is_symlink()]
+                        for name in files:
+                            path = Path(directory) / name
+                            if path.suffix.lower() not in allowed or path.is_symlink():
+                                continue
+                            try:
+                                stat = path.stat()
+                                if not path.is_file():
+                                    continue
+                                relative = path.relative_to(root).as_posix()
+                                items.append({
+                                    "name": label + "/" + relative,
+                                    "modified_at": datetime.datetime.fromtimestamp(stat.st_mtime, datetime.timezone.utc).isoformat(),
+                                    "_mtime": stat.st_mtime,
+                                })
+                            except OSError:
+                                continue
+                items.sort(key=lambda item: item["_mtime"], reverse=True)
+                for item in items:
+                    item.pop("_mtime", None)
+                highlights = [
+                    {"description": "예산 입력 시 천 단위 콤마 표시·편집", "modified_at": "2026-10-06T02:58:21+00:00"},
+                    {"description": "매수 목록에 현재 수익률 배지 표시", "modified_at": "2026-10-06T03:57:08+00:00"},
+                    {"description": "매도 목록에 손익 금액 표시", "modified_at": "2026-10-07T01:18:16+00:00"},
+                    {"description": "실제매매 수익률 기간 선택 버튼과 당일 선택 추가", "modified_at": "2026-10-06T08:04:13+00:00"},
+                    {"description": "수익률 계산에 확인된 수수료·세금 반영", "modified_at": "2026-10-06T05:19:02+00:00"},
+                    {"description": "자동 거래비용 수집기 추가", "modified_at": "2026-10-07T07:32:23+00:00"},
+                    {"description": "코드·DB 백업 및 비용 수집 서비스·타이머 구성", "modified_at": "2026-10-07T07:32:23+00:00"},
+                ]
+                highlights.sort(key=lambda item: item["modified_at"], reverse=True)
+                self.respond(200, json.dumps({"highlights": highlights, "items": items[:30]}), "application/json")
+
             def do_GET(self):
-                path = urlsplit(self.path).path
-                query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                parsed = urlsplit(self.path)
+                path = parsed.path
+                query = parse_qs(parsed.query)
                 if path == "/login":
                     message = '<p role="status">회원가입이 완료됐습니다. 로그인해 주세요.</p>' if query.get("registered") == ["1"] else ""
                     if query.get("photo") == ["failed"]:
@@ -319,16 +342,32 @@ class SharedGateway:
                 if path in ("/signup", "/activate"):
                     return self.respond(200, SIGNUP)
                 user = self.user()
-                if path == "/" and any(key in query for key in ("code", "state", "error")):
-                    return self.kakao_callback(user, query)
+                if path == "/" and ("code" in query or "error" in query or "state" in query):
+                    if not user:
+                        return self.redirect("/login")
+                    codes, states = query.get("code", []), query.get("state", [])
+                    if query.get("error") or len(codes) != 1 or len(states) != 1 or len(codes[0]) > 1024 or not re.fullmatch(r"[A-Za-z0-9_-]{43}", states[0]):
+                        return self.redirect("/account?kakao=failed")
+                    status_code, response_body = self.proxy(user, {"action": "exchange", "code": codes[0], "state": states[0]}, capture=True)
+                    try:
+                        result = json.loads(response_body)
+                    except (json.JSONDecodeError, UnicodeDecodeError):
+                        result = {}
+                    connected = status_code == 200 and isinstance(result, dict) and result.get("connected") is True
+                    return self.redirect("/account?kakao=connected" if connected else "/account?kakao=failed")
                 if path == "/change-password":
                     return self.account(user) if user else self.respond(401, LOGIN)
                 if path == "/account/kakao/status":
                     return self.proxy(user, {"action": "status"}) if user else self.respond(401, "Login required")
                 if path == "/account":
-                    values = query.get("kakao", [])
-                    notice = "카카오톡 연결이 완료됐습니다." if values == ["connected"] else "카카오톡 연결을 완료하지 못했습니다. 다시 시도해 주세요." if values == ["failed"] else ""
-                    return self.account(user, notice) if user else self.respond(401, LOGIN)
+                    if not user:
+                        return self.respond(401, LOGIN)
+                    result = query.get("kakao", [""])[0]
+                    notice = {
+                        "connected": "카카오톡 연결됨. 이제 테스트 메시지를 보낼 수 있습니다.",
+                        "failed": "카카오톡 연결을 완료하지 못했습니다. 로그인·메시지 동의와 앱 Redirect URI를 확인한 뒤 다시 연결해 주세요.",
+                    }.get(result, "")
+                    return self.account(user, notice)
                 if path == "/account/photo":
                     if not user:
                         return self.respond(401, "Login required")
@@ -339,19 +378,16 @@ class SharedGateway:
                         return self.respond(200, data, kind) if kind else self.respond(404, "Not found")
                     except OSError:
                         return self.respond(404, "Not found")
-                if path == "/server-status":
-                    if not user:
-                        return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
-                    if user.get("tenant_id") != "owner":
-                        return self.respond(403, json.dumps({"error": "forbidden"}), "application/json")
-                    try:
-                        return self.respond(200, json.dumps(server_resources()), "application/json")
-                    except (OSError, ValueError, KeyError):
-                        return self.respond(503, json.dumps({"error": "status_unavailable"}), "application/json")
                 if path == "/v1/backup/status":
                     if not user:
                         return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
                     return self.backup_status(app.tenant_for(user) or {})
+                if path == "/v1/backup/changes":
+                    if not user:
+                        return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
+                    tenant = dict(app.tenant_for(user) or {})
+                    tenant["tenant_id"] = user.get("tenant_id")
+                    return self.change_history(tenant)
                 if path.startswith("/v1/"):
                     if not user:
                         return self.respond(401, json.dumps({"error": "login_required"}), "application/json")

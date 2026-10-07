@@ -1,10 +1,10 @@
 [Unit]
-Description=Encrypted LOCAL ONLY trading backup
+Description=Encrypted local and S3 trading backup
 After=network-online.target
 [Service]
 Type=oneshot
 User=root
-ExecStart=/usr/bin/python3 /opt/kiwoom/backup-tools/backup_local.py --kind trading
+ExecStart=/usr/bin/python3 /opt/kiwoom/backup-tools/backup_external.py --kind trading
 TimeoutStartSec=10min
 UMask=0077
 NoNewPrivileges=true

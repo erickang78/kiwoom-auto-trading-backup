@@ -16,6 +16,11 @@
       "bytes": 3232
     },
     {
+      "path": "backup-tools/backup_external.py",
+      "sha256": "e0a02d3a108f2bdc312b066526f85e123e709e9def72d654594cdd0f192d6b50",
+      "bytes": 1744
+    },
+    {
       "path": "backup-tools/backup_local.py",
       "sha256": "e6904fee419cdb771fa5e7264dc6bc6b3249bf846358bdbc27ce026cdbb8f1d6",
       "bytes": 5858
@@ -27,8 +32,8 @@
     },
     {
       "path": "backup-tools/dashboard-status.js",
-      "sha256": "f2de6b314738c59c3e23bf8901abaf3f1efea5adeea4a757cdc49bab5b438e4f",
-      "bytes": 2274
+      "sha256": "cbac0199870d0ff56e469fdfa185becea4812dc7ff0197ff13bba9e337a297b3",
+      "bytes": 7288
     },
     {
       "path": "backup-tools/recovery-public.crt",
@@ -62,8 +67,8 @@
     },
     {
       "path": "config/systemd/kiwoom-db-backup.service",
-      "sha256": "308ecc4e6e69c235e40d7aa1b2e94dbe0f52db14eb4451b7930f9b83f4da7daa",
-      "bytes": 368
+      "sha256": "f894a3f91c27b53ded4701eb93098cd42db12b707c193105c7bbc771c055e8d4",
+      "bytes": 373
     },
     {
       "path": "config/systemd/kiwoom-db-backup.timer",
@@ -72,8 +77,8 @@
     },
     {
       "path": "config/systemd/kiwoom-member-backup.service",
-      "sha256": "fa896f839a39d9a8797869514b55557abbd5ceca78241dab84670fcd9c8cb2b7",
-      "bytes": 368
+      "sha256": "5a4236e0917578fd9673aa85683143038bec0cfdb5ee77bd93fe168d26938bad",
+      "bytes": 373
     },
     {
       "path": "config/systemd/kiwoom-member-backup.timer",
@@ -89,6 +94,16 @@
       "path": "config/systemd/kiwoom-refresh.service.d/90-state-db-access.conf",
       "sha256": "c83f2202330fe29629ccd741fa6d736974f60d08b4e234c890e42c225a225b4b",
       "bytes": 43
+    },
+    {
+      "path": "config/systemd/moa-actual-costs.service",
+      "sha256": "0f55faf78c2ddfa375785c4925ebddfbd5e34b7bfb6c1db2262bb87ddeb04111",
+      "bytes": 569
+    },
+    {
+      "path": "config/systemd/moa-actual-costs.timer",
+      "sha256": "7fc408f346fcfa15f5d2e80c1e63eb07550d74de7701d8ec920f0328706c0021",
+      "bytes": 270
     },
     {
       "path": "config/systemd/moa-auto-trading.service",
@@ -129,6 +144,11 @@
       "path": "current/app.py",
       "sha256": "37d85ec43751cbe2650b2f857876a417874a15bac0da5717b44b47d5f2b7e37e",
       "bytes": 8595
+    },
+    {
+      "path": "current/auto_cost_collector.py",
+      "sha256": "fef675e199a90d97bc2184ba514dd0d4315037012e15e660cd7279b7de6028a0",
+      "bytes": 12937
     },
     {
       "path": "current/auto_performance.py",
@@ -227,8 +247,8 @@
     },
     {
       "path": "current/real_profit_report.py",
-      "sha256": "ce1eef60737dce6dbb975b767c59a32c3269b4fc7ccadcaf9ad638bd5be67d61",
-      "bytes": 3415
+      "sha256": "f05284033319d7443f1b9d73fd37a3f974e25860e111a4690feaaaff295a8ee6",
+      "bytes": 9400
     },
     {
       "path": "current/real_read.py",
@@ -412,8 +432,8 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "c45563c8e914d0963099d400529bfc02da1f3e0f16de48c6d68bc28d2342a6dc",
-      "bytes": 355817
+      "sha256": "6bb5462f02ea748ed540ad2ac3c65160ef1db6c066c3951de25eec7a1ba47d94",
+      "bytes": 375119
     },
     {
       "path": "dashboard/dist/stock-list.js",
@@ -422,8 +442,8 @@
     },
     {
       "path": "root/backup_status.py",
-      "sha256": "b5faf2ac5889bdc770df92335fd0931f7a83ce2aa60c5491e1558b8713e51db7",
-      "bytes": 4423
+      "sha256": "dc4c4627582bdb63c50f359cfff909af119617c4305bf282e199a47a25993a64",
+      "bytes": 4752
     },
     {
       "path": "root/dashboard_gateway.py",
@@ -439,6 +459,11 @@
       "path": "shared-router/account_settings.py",
       "sha256": "1ba2de828cef9163bfc5fac2464e2a1399bd2f83dc6034fc32421e5dd8262e96",
       "bytes": 15051
+    },
+    {
+      "path": "shared-router/assets/member-002/index.html",
+      "sha256": "e4c57e03c3bd92169fd214242d13ee37d916aca6c88f178003a006ae97ac7350",
+      "bytes": 5638
     },
     {
       "path": "shared-router/assets/pilot-001/index.html",
@@ -457,8 +482,8 @@
     },
     {
       "path": "shared-router/shared_gateway.py",
-      "sha256": "2544dc38e1765ecdd0ae272381cc1cce65e3d2656f9836cf4a0e16e6fe547d11",
-      "bytes": 37512
+      "sha256": "d055a6f502057d837ad74ff8c84f6aac36919cff255517c9c61284ad79b16054",
+      "bytes": 39833
     },
     {
       "path": "shared-router/tenant_auth.py",
