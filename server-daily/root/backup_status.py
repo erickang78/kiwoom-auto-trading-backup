@@ -60,5 +60,8 @@ def read_status(path='/opt/kiwoom/backup-status/status.json',now=None,kind='data
     result=_read_local(directory/'local-trading-status.json',now,'trading')
     result['schedule_kst']='01:05';result['members']=_read_local(directory/'local-members-status.json',now,'members');result['members']['schedule_kst']='01:08'
     result['code']=_read_local(directory/'local-code-status.json',now,'code');result['code']['schedule_kst']='01:10'
-    result['storage_notice']='서버 내 암호화 백업 · S3/GitHub 외부 업로드 미연결'
+    result['code']['github']=_read_status_legacy(directory/'code-status.json',now,kind='code')
+    if result['code']['github']['status']=='ok':
+        result['code']['storage']='encrypted_local_and_private_github'
+    result['storage_notice']='거래·회원: 서버 내 암호화 백업 · 코드: 서버 내 암호화 + 비공개 GitHub' if result['code']['github']['status']=='ok' else '서버 내 암호화 백업 · 외부 업로드 상태 확인 필요'
     return result

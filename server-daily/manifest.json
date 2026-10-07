@@ -27,8 +27,8 @@
     },
     {
       "path": "backup-tools/dashboard-status.js",
-      "sha256": "59b66576c035be8a33a155fe8eecaccb9aa1f52d3cf337f9739cbfd13fc3fa9e",
-      "bytes": 2185
+      "sha256": "f2de6b314738c59c3e23bf8901abaf3f1efea5adeea4a757cdc49bab5b438e4f",
+      "bytes": 2274
     },
     {
       "path": "backup-tools/recovery-public.crt",
@@ -422,8 +422,8 @@
     },
     {
       "path": "root/backup_status.py",
-      "sha256": "1f2490ee93b5ee32303e51d09eb2f994b37d5608f5e2e80233b859cf6b40e16d",
-      "bytes": 4061
+      "sha256": "b5faf2ac5889bdc770df92335fd0931f7a83ce2aa60c5491e1558b8713e51db7",
+      "bytes": 4423
     },
     {
       "path": "root/dashboard_gateway.py",
