@@ -96,6 +96,11 @@
       "bytes": 43
     },
     {
+      "path": "config/systemd/moa-account@member-003.service",
+      "sha256": "07422e0986614aa0c7eae8ae91b926e208299fe887d431cf8bd76b67908db40c",
+      "bytes": 648
+    },
+    {
       "path": "config/systemd/moa-actual-costs.service",
       "sha256": "0f55faf78c2ddfa375785c4925ebddfbd5e34b7bfb6c1db2262bb87ddeb04111",
       "bytes": 569
@@ -146,9 +151,19 @@
       "bytes": 763
     },
     {
+      "path": "config/systemd/moa-shared-login.service.d/managed-members.conf",
+      "sha256": "ccc08a3fd4575a946ec4ecb81e1afadf0fdc78f211ce256471fe71168c756c56",
+      "bytes": 139
+    },
+    {
       "path": "config/systemd/moa-signal-validation.service",
       "sha256": "7b60de4f0cdf01e6f3c9ba1635dc334978b0e056b9947c9484b8a3fd26757dbb",
       "bytes": 515
+    },
+    {
+      "path": "config/systemd/moa-user-provisioner.service",
+      "sha256": "2df6678b5669d1a12d1a6259570d339afce1f01e203acaebfe4aea49aee18f47",
+      "bytes": 510
     },
     {
       "path": "current/app.py",
@@ -476,9 +491,19 @@
       "bytes": 5638
     },
     {
+      "path": "shared-router/assets/member-003/index.html",
+      "sha256": "a261bec0a9196b17117f68cc26787e24b1d1e2a93e3252bc18929af98540ba71",
+      "bytes": 7611
+    },
+    {
       "path": "shared-router/assets/pilot-001/index.html",
       "sha256": "a261bec0a9196b17117f68cc26787e24b1d1e2a93e3252bc18929af98540ba71",
       "bytes": 7611
+    },
+    {
+      "path": "shared-router/invitation_admin.py",
+      "sha256": "555165a4f19490299bb8d1e5e229f8cac24ed7392a98b176260b31e331ae8607",
+      "bytes": 10316
     },
     {
       "path": "shared-router/rollback-pilot-connect-20261008T032056Z/account_settings.py",
@@ -501,14 +526,24 @@
       "bytes": 31069
     },
     {
+      "path": "shared-router/rollback-user-management-settings-20261008T103428Z/invitation_admin.py",
+      "sha256": "c5ffb85d2753cbcde11ef305eb2e24370765189bf04e3a55dbf6169e3a3d522a",
+      "bytes": 7355
+    },
+    {
+      "path": "shared-router/rollback-user-management-settings-20261008T103428Z/shared_gateway.py",
+      "sha256": "6d8954758dd1805f27a82143483aa85a47dcd7765265dc4c11c19319bed61253",
+      "bytes": 51662
+    },
+    {
       "path": "shared-router/shared_auth.py",
       "sha256": "3878b1034f5df7872d22b8f97e82803e1f88ea8b24d0b031f687e7b571ec0671",
       "bytes": 7879
     },
     {
       "path": "shared-router/shared_gateway.py",
-      "sha256": "891a2d6a674e3b2eb196291dff7b256b1edbe9ce9b7fc9e6563ccae9d818822b",
-      "bytes": 48773
+      "sha256": "684e11d35d76e5a30e9aebca652b240406d4c4a4b0d608f590d8c627b2bf74bf",
+      "bytes": 51526
     },
     {
       "path": "shared-router/tenant_auth.py",

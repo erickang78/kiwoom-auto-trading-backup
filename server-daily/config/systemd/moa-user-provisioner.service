@@ -1,0 +1,21 @@
+[Unit]
+Description=Local isolated account invitation provisioner
+After=network-online.target
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/kiwoom-provision/code
+ExecStart=/usr/bin/python3 /opt/kiwoom-provision/code/user_provisioner.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+RuntimeDirectory=moa-provision
+RuntimeDirectoryMode=0750
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=256M
+TasksMax=64
+[Install]
+WantedBy=multi-user.target

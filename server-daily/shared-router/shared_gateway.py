@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from shared_auth import SharedAuth
+from invitation_admin import admin_page, provisioning_request, settings_script
 from account_settings import account_page, image_type, save_credentials, trading_stopped, stopped_trading
 
 
@@ -283,7 +284,8 @@ class SharedGateway:
                 if not tenant:
                     return self.respond(503, "Tenant unavailable")
                 session_cookie = "moa_shared_session=" + self.token() + "; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax"
-                return self.respond(code, account_page(user["username"], tenant, self.photo_file(user).is_file(), message), extra={"Set-Cookie": session_cookie})
+                page = account_page(user["username"], tenant, self.photo_file(user).is_file(), message)
+                return self.respond(code, page, extra={"Set-Cookie": session_cookie})
 
             def token(self):
                 try:
@@ -495,6 +497,24 @@ class SharedGateway:
                         result = {}
                     connected = status_code == 200 and isinstance(result, dict) and result.get("connected") is True
                     return self.redirect("/account?kakao=connected" if connected else "/account?kakao=failed")
+                if path in ("/admin/users", "/admin/users/list", "/admin/users/job"):
+                    if not user:
+                        return self.respond(401, LOGIN)
+                    if user.get("tenant_id") != "owner":
+                        return self.respond(403, json.dumps({"error": "forbidden"}), "application/json")
+                    if path == "/admin/users":
+                        return self.respond(200, admin_page())
+                    try:
+                        if path == "/admin/users/list":
+                            code, result = provisioning_request("GET", "/users")
+                        else:
+                            job_id = query.get("id", [""])[0]
+                            if not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", job_id):
+                                return self.respond(400, json.dumps({"error": "invalid_request"}), "application/json")
+                            code, result = provisioning_request("GET", "/jobs/" + job_id)
+                        return self.respond(code, json.dumps(result), "application/json")
+                    except (OSError, ValueError, http.client.HTTPException):
+                        return self.respond(503, json.dumps({"error": "provisioning_unavailable"}), "application/json")
                 if path == "/change-password":
                     return self.account(user) if user else self.respond(401, LOGIN)
                 if path == "/account/kakao/status":
@@ -567,6 +587,8 @@ class SharedGateway:
                         script = tenant.get("extra_script_file")
                         if script and Path(script).is_file():
                             content = content.replace("</body>", "<script>" + Path(script).read_text() + "</script></body>")
+                        if user.get("tenant_id") == "owner":
+                            content = content.replace("</body>", settings_script() + "</body>")
                         profile_script = "<script>(()=>{const img=document.querySelector('img.ericgolf-logo, .logo img');if(!img)return;img.style.cursor='pointer';img.title='회원정보 수정';img.tabIndex=0;img.setAttribute('role','link');img.setAttribute('aria-label','회원정보 수정');img.onclick=()=>location.assign('/account');img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.assign('/account')}};" + ("img.src='/account/photo';" if self.photo_file(user).is_file() else "") + "})();</script>"
                         content = content.replace("</body>", profile_script + "</body>")
                         footer = '''<style>
@@ -594,7 +616,7 @@ class SharedGateway:
                     if not user:
                         return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
                     return self.proxy(user)
-                if path not in ("/login", "/signup", "/activate", "/logout", "/change-password", "/account/credentials", "/account/photo", "/account/kakao"):
+                if path not in ("/login", "/signup", "/activate", "/logout", "/change-password", "/account/credentials", "/account/photo", "/account/kakao", "/admin/users/invite"):
                     return self.respond(404, "Not found")
                 origin = self.headers.get("Origin")
                 if origin not in (None, "null", app.origin):
@@ -631,6 +653,18 @@ class SharedGateway:
                     return self.respond(400, "Invalid request")
                 if not valid_csrf:
                     return self.respond(403, "Forbidden")
+                if path == "/admin/users/invite":
+                    user = self.user()
+                    if not user or user.get("tenant_id") != "owner":
+                        return self.respond(403, json.dumps({"message": "관리자 계정으로 로그인해 주세요."}), "application/json")
+                    if not app.auth.verify_session_password(self.token(), data.get("password", [""])[0]):
+                        return self.respond(401, json.dumps({"message": "현재 관리자 로그인 비밀번호를 확인해 주세요."}), "application/json")
+                    payload = {name: data.get(name, [""])[0] for name in ("action", "request_id", "tenant_id")}
+                    try:
+                        code, result = provisioning_request("POST", "/invite", payload)
+                        return self.respond(code, json.dumps(result), "application/json")
+                    except (OSError, ValueError, http.client.HTTPException):
+                        return self.respond(503, json.dumps({"message": "초대 서비스를 연결하지 못했습니다. 잠시 후 다시 시도해 주세요."}), "application/json")
                 if path == "/account/kakao":
                     user = self.user()
                     if not user:

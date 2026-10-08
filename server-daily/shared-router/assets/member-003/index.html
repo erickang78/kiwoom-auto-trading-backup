@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d2136">
+  <title>계정 준비 중 · 키움 자동매매</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; color: #183047; background: radial-gradient(circle at 85% 8%, #d3e9e2 0, transparent 31%), linear-gradient(145deg, #eef5f1 0%, #f6f8f7 48%, #eaf0f4 100%); }
+    .shell { width: min(100% - 32px, 760px); margin: 0 auto; padding: 32px 0 18px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #203e49; font-size: 15px; font-weight: 800; letter-spacing: -.03em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: #fff; background: #0c7868; box-shadow: 0 6px 14px #0c78682b; font-size: 19px; }
+    .card { overflow: hidden; margin-top: 30px; border: 1px solid #dce9e4; border-radius: 26px; background: #fff; box-shadow: 0 22px 65px #174d3c14; }
+    .hero { padding: 35px 38px 32px; color: #fff; background: radial-gradient(circle at 100% 0, #2f8e81 0, transparent 38%), linear-gradient(135deg, #0d2639, #135450); }
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .avatar { position: relative; display: grid; place-items: center; flex: none; width: 70px; height: 70px; border: 2px solid #ffffff6b; border-radius: 20px; background: #ffffff28; font-size: 30px; overflow: hidden; }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+    .status { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #a1e6d07a; border-radius: 999px; color: #d8fff0; background: #ffffff19; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #83e8bf; box-shadow: 0 0 0 4px #83e8bf30; }
+    h1 { margin: 27px 0 12px; font-size: clamp(29px, 5vw, 39px); line-height: 1.2; letter-spacing: -.06em; }
+    .lead { max-width: 540px; margin: 0; color: #d4e9e6; font-size: 15px; line-height: 1.75; word-break: keep-all; }
+    .content { padding: 30px 38px 34px; }
+    .eyebrow { margin: 0 0 17px; color: #50716e; font-size: 12px; font-weight: 800; letter-spacing: .1em; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .step { min-height: 143px; padding: 18px; border: 1px solid #e3ece9; border-radius: 18px; background: #fafcfb; }
+    .step.complete { border-color: #cbe9db; background: #f1faf5; }
+    .step-number { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 9px; color: #52726b; background: #e9f0ed; font-size: 13px; font-weight: 800; }
+    .complete .step-number { color: #fff; background: #138068; }
+    .step strong { display: block; margin: 18px 0 5px; font-size: 15px; letter-spacing: -.03em; }
+    .step p { margin: 0; color: #71818b; font-size: 12px; line-height: 1.55; word-break: keep-all; }
+    .note { display: flex; gap: 11px; margin-top: 22px; padding: 17px 18px; border-radius: 15px; color: #355b68; background: #edf4f6; font-size: 13px; line-height: 1.6; word-break: keep-all; }
+    .note-icon { flex: none; font-size: 17px; }
+    @media (max-width: 620px) { .shell { padding-top: 19px; } .card { margin-top: 20px; border-radius: 21px; } .hero { padding: 26px 24px 28px; } .content { padding: 26px 24px 28px; } .steps { grid-template-columns: 1fr; } .step { min-height: 0; } .step strong { margin-top: 12px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span>키움 자동매매</div>
+    <section class="card" aria-labelledby="page-title">
+      <div class="hero">
+        <div class="hero-top">
+          <div class="avatar"><span aria-hidden="true">👤</span><img class="ericgolf-logo" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="프로필 사진" title="회원정보 수정"></div>
+          <span class="status">가입 완료</span>
+        </div>
+        <h1 id="page-title">계좌를 연결해 주세요</h1>
+        <p class="lead">회원가입과 로그인이 완료됐습니다. 키움 인증정보를 저장한 뒤 잔고를 조회해 연결을 확인해 주세요. 자동매매 주문은 비활성화되어 있습니다.</p>
+      </div>
+      <div class="content">
+        <p class="eyebrow">이용 준비 상태</p>
+        <div class="steps" aria-label="이용 준비 단계">
+          <div class="step complete"><span class="step-number" aria-hidden="true">✓</span><strong>회원가입 완료</strong><p>나만의 로그인 계정이 만들어졌어요.</p></div>
+          <div class="step"><span class="step-number" aria-hidden="true">2</span><strong>계좌 연결 대기</strong><p>아래 계좌 연결 버튼에서 본인의 App Key와 App Secret을 저장해 주세요.</p></div>
+          <div class="step"><span class="step-number" aria-hidden="true">3</span><strong>매매 기능 대기</strong><p>검증이 끝난 뒤 이용할 수 있어요.</p></div>
+        </div>
+        <div class="note"><span class="note-icon" aria-hidden="true">✦</span><span>키움 REST API 인증정보를 저장하고 조회를 확인할 수 있어요. 매매 기능은 검증 후 준비합니다.</span></div>
+        <p><a href="/account#kiwoom" style="display:inline-block;padding:13px 18px;border-radius:12px;background:#147a67;color:white;text-decoration:none;font-weight:700">계좌 연결</a> <button id="lookup" type="button" style="padding:13px 18px;border-radius:12px;border:1px solid #147a67;background:white;color:#147a67;font:inherit">연결 확인 · 잔고 조회</button></p>
+        <p id="lookup-status" role="status"></p><div id="balances" hidden><p>예수금: <strong id="cash"></strong></p><p>총 평가금액: <strong id="valuation"></strong></p><p>보유 종목: <strong id="holdings"></strong></p><small>조회된 자산이 본인 계좌와 일치하는지 확인해 주세요.</small></div>
+      </div>
+    </section>
+  </main>
+  <script>const TOKEN = '';document.querySelector('#lookup').onclick=async()=>{const button=document.querySelector('#lookup'),status=document.querySelector('#lookup-status'),balances=document.querySelector('#balances');button.disabled=true;balances.hidden=true;status.textContent='계좌를 조회하고 있어요…';try{const r=await fetch('/v1/real/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),v=await r.json();if(!r.ok){status.textContent=v.error==='credentials_required'?'먼저 계좌 연결에서 인증정보를 저장해 주세요.':v.error==='lookup_in_progress'?'조회 중입니다. 잠시 후 다시 확인해 주세요.':'조회하지 못했습니다. 인증정보와 키움 API 허용 IP 설정을 확인해 주세요.';return}document.querySelector('#cash').textContent=v.cash?.entr??'확인 필요';document.querySelector('#valuation').textContent=v.balance?.tot_evlt_amt??'확인 필요';document.querySelector('#holdings').textContent=(v.holdings||[]).length+'개';balances.hidden=false;status.textContent='인증 및 잔고 조회 성공 · 자동매매 주문 비활성화';}catch(e){status.textContent='연결을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'}finally{button.disabled=false}};</script>
+</body>
+</html>
