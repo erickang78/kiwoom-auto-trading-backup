@@ -1,0 +1,21 @@
+[Unit]
+Description=Isolated pilot account read-only API
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=kiwoom-pilot-001
+Group=kiwoom-pilot-001
+WorkingDirectory=/opt/kiwoom-tenants/pilot-001/current
+ExecStart=/usr/bin/python3 /opt/kiwoom-tenants/pilot-001/current/pilot_account_api.py --root /opt/kiwoom-tenants/pilot-001 --port 8887 --origin https://pilot-001.13-125-8-5.sslip.io
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=/opt/kiwoom /opt/kiwoom-tenants/member-002
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
+TasksMax=32
+[Install]
+WantedBy=multi-user.target

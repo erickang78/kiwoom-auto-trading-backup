@@ -9,13 +9,14 @@ WorkingDirectory=/opt/kiwoom/shared-router
 ExecStart=/usr/bin/python3 /opt/kiwoom/shared-router/shared_gateway.py --root /opt/kiwoom/shared-router
 Restart=on-failure
 RestartSec=3
+SupplementaryGroups=kiwoom-pilot-001
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadOnlyPaths=/opt/kiwoom/dashboard-source /opt/kiwoom/backup-tools /opt/kiwoom/backup_status.py
-ReadWritePaths=/opt/kiwoom/shared-router/secrets /opt/kiwoom/secrets /opt/kiwoom/state/auto-trading.sqlite3
+ReadWritePaths=/opt/kiwoom-tenants/pilot-001/secrets /opt/kiwoom-tenants/pilot-001/state /opt/kiwoom/shared-router/secrets /opt/kiwoom/secrets /opt/kiwoom/state/auto-trading.sqlite3
 
 [Install]
 WantedBy=multi-user.target

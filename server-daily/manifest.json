@@ -32,8 +32,8 @@
     },
     {
       "path": "backup-tools/dashboard-status.js",
-      "sha256": "cbac0199870d0ff56e469fdfa185becea4812dc7ff0197ff13bba9e337a297b3",
-      "bytes": 7288
+      "sha256": "02a15b8a485f6dce7e46207a34010ca49a32f189835dd4059613611c6554da1b",
+      "bytes": 11888
     },
     {
       "path": "backup-tools/recovery-public.crt",
@@ -52,8 +52,8 @@
     },
     {
       "path": "config/nginx/sites-enabled/kiwoom-login",
-      "sha256": "dd724ea54d1a1c552700d8335dc2e61a217136332c1eb2ec130d3da4737f2a12",
-      "bytes": 1038
+      "sha256": "3e4618485f786da73cdc34760a512e06155c9b63f53ca8c57eff5342474e1b6a",
+      "bytes": 1036
     },
     {
       "path": "config/systemd/kiwoom-code-backup.service",
@@ -131,9 +131,19 @@
       "bytes": 213
     },
     {
+      "path": "config/systemd/moa-pilot-account.service",
+      "sha256": "96fd82bb966043efc049d9ea6f598fbce2eb58ef32d1d3543a5ad68635f0239d",
+      "bytes": 683
+    },
+    {
+      "path": "config/systemd/moa-real-performance.service",
+      "sha256": "412e9d6eb7cc6ffa691781bbb885f622497039f7d02dc628d2f6b1f7ff448131",
+      "bytes": 401
+    },
+    {
       "path": "config/systemd/moa-shared-login.service",
-      "sha256": "39755881247828b9cd189d5dbef0f726ac390380552b7a91e6851b7645413310",
-      "bytes": 652
+      "sha256": "ab4a8c63e82306bd81d658638c46207fe9beb04c5b5d19fd627c7559f60d3f94",
+      "bytes": 763
     },
     {
       "path": "config/systemd/moa-signal-validation.service",
@@ -197,8 +207,8 @@
     },
     {
       "path": "current/expired_order_cleanup.py",
-      "sha256": "10175a919c74e392dfb273208abf4d6c8a24df375b023b1f68b9c2965c214fbf",
-      "bytes": 8024
+      "sha256": "7fc02393a9d0d3a85a6ec7c7dff4709f33b656faddd5534641868f0549441924",
+      "bytes": 9487
     },
     {
       "path": "current/kakao_notifications.py",
@@ -432,8 +442,8 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "6bb5462f02ea748ed540ad2ac3c65160ef1db6c066c3951de25eec7a1ba47d94",
-      "bytes": 375119
+      "sha256": "9e043f7fabaa99f02a063299876b02bd88ba2e005b8e08c11edf435124bf8452",
+      "bytes": 375086
     },
     {
       "path": "dashboard/dist/stock-list.js",
@@ -457,8 +467,8 @@
     },
     {
       "path": "shared-router/account_settings.py",
-      "sha256": "1ba2de828cef9163bfc5fac2464e2a1399bd2f83dc6034fc32421e5dd8262e96",
-      "bytes": 15051
+      "sha256": "75ffe80d1bae2d727a24d602635b63a06d43534d740ed58eb021fa668a800ea3",
+      "bytes": 15441
     },
     {
       "path": "shared-router/assets/member-002/index.html",
@@ -467,8 +477,23 @@
     },
     {
       "path": "shared-router/assets/pilot-001/index.html",
+      "sha256": "a261bec0a9196b17117f68cc26787e24b1d1e2a93e3252bc18929af98540ba71",
+      "bytes": 7611
+    },
+    {
+      "path": "shared-router/rollback-pilot-connect-20261008T032056Z/account_settings.py",
+      "sha256": "516a2a19b67c9036e139bf6561f22145f8b0b24ecaf34a3f864aaf8b7d09e57c",
+      "bytes": 15085
+    },
+    {
+      "path": "shared-router/rollback-pilot-connect-20261008T032056Z/pilot-index.html",
       "sha256": "e4c57e03c3bd92169fd214242d13ee37d916aca6c88f178003a006ae97ac7350",
       "bytes": 5638
+    },
+    {
+      "path": "shared-router/rollback-pilot-connect-20261008T032056Z/shared_gateway.py",
+      "sha256": "1b3a9717242ad87d18c9ab8a4fdef5056a90a254ab90d06579b3a2c14ceeb943",
+      "bytes": 48641
     },
     {
       "path": "shared-router/rollback-readonly-api-20261006/shared_gateway.py",
@@ -482,8 +507,8 @@
     },
     {
       "path": "shared-router/shared_gateway.py",
-      "sha256": "d055a6f502057d837ad74ff8c84f6aac36919cff255517c9c61284ad79b16054",
-      "bytes": 39833
+      "sha256": "891a2d6a674e3b2eb196291dff7b256b1edbe9ce9b7fc9e6563ccae9d818822b",
+      "bytes": 48773
     },
     {
       "path": "shared-router/tenant_auth.py",

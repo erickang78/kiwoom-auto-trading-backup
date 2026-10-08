@@ -1,8 +1,10 @@
-"""Safely remove same-day and older, zero-fill KR orders after broker reconciliation."""
+"""Safely remove prior-day, zero-fill KR orders after broker reconciliation."""
 from __future__ import annotations
 
 import datetime as dt
+import fcntl
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -11,6 +13,20 @@ TRADES = Path('/opt/kiwoom/state/auto-trading.sqlite3')
 CONTROL = Path('/opt/kiwoom/state/trading-control.sqlite3')
 KAKAO = Path('/opt/kiwoom/state/kakao-notifications.sqlite3')
 BACKUPS = Path('/opt/kiwoom/state/cleanup-backups')
+HISTORY = Path('/opt/kiwoom/state/order-cleanup-runs.jsonl')
+
+
+def record_run(record, path=HISTORY):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    payload = (json.dumps(record, ensure_ascii=False, allow_nan=False) + '\n').encode()
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        os.write(descriptor, payload)
+        os.fsync(descriptor)
+    finally:
+        fcntl.flock(descriptor, fcntl.LOCK_UN)
+        os.close(descriptor)
 
 
 def is_confirmed_cancelled(intent, report):
@@ -32,11 +48,6 @@ def is_confirmed_cancelled(intent, report):
         return False
 
 
-def eligible_order_day(order_day, local_now):
-    # Never clear an intraday live order before the scheduled post-close check.
-    return local_now.hour >= 16 and order_day <= local_now.date()
-
-
 def enqueue_notice(text, day, path=KAKAO, kind=1):
     # Reserve a high negative ID range for system notices (virtual fills use small IDs).
     notice_id = -(9_000_000_000_000 + int(day.strftime('%Y%m%d')) * 10 + kind)
@@ -49,9 +60,9 @@ def enqueue_notice(text, day, path=KAKAO, kind=1):
         db.commit()
 
 
-def run(now=None, trades_path=TRADES, control_path=CONTROL, kakao_path=KAKAO,
-        backups=BACKUPS, client_factory=None, rows_for_day=None):
-    """Reconcile same-day and older zero-fill KR intents, archive minimal audit, then delete."""
+def _run_once(now=None, trades_path=TRADES, control_path=CONTROL, kakao_path=KAKAO,
+              backups=BACKUPS, client_factory=None, rows_for_day=None):
+    """Reconcile yesterday's zero-fill KR intents, archive minimal audit, then delete."""
     from trading_control import locked
     import auto_trading as engine
 
@@ -79,7 +90,7 @@ def run(now=None, trades_path=TRADES, control_path=CONTROL, kakao_path=KAKAO,
             for intent in candidates:
                 created = dt.datetime.fromisoformat(intent['created']).astimezone(KST)
                 order_day = created.date()
-                if not eligible_order_day(order_day, local_now) or not intent['number']:
+                if order_day >= today or not intent['number']:
                     continue
                 by_day.setdefault(order_day, []).append(intent)
             if by_day:
@@ -161,6 +172,31 @@ def run(now=None, trades_path=TRADES, control_path=CONTROL, kakao_path=KAKAO,
                 close = getattr(client, 'close', None)
                 if callable(close):
                     close()
+
+
+def run(now=None, trades_path=TRADES, control_path=CONTROL, kakao_path=KAKAO,
+        backups=BACKUPS, client_factory=None, rows_for_day=None, history_path=HISTORY):
+    run_at = now or dt.datetime.now(dt.timezone.utc)
+    if run_at.tzinfo is None:
+        run_at = run_at.replace(tzinfo=dt.timezone.utc)
+    try:
+        result = _run_once(run_at, trades_path, control_path, kakao_path, backups,
+                           client_factory, rows_for_day)
+    except Exception as error:
+        record_run({
+            'run_at': run_at.isoformat(), 'status': 'failure',
+            'deleted': 0, 'retained': None, 'unverified': None,
+            'message': (str(error) or error.__class__.__name__)[:300],
+        }, history_path)
+        raise
+    record_run({
+        'run_at': run_at.isoformat(), 'status': 'success',
+        'deleted': int(result.get('deleted', 0)),
+        'retained': int(result.get('retained', 0)),
+        'unverified': int(result.get('unverified', 0)),
+        'message': '확인되지 않은 주문은 보존함' if result.get('unverified') else '완료',
+    }, history_path)
+    return result
 
 
 if __name__ == '__main__':

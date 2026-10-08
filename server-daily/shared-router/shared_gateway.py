@@ -6,6 +6,7 @@ import http.client
 import hmac
 import os
 import secrets
+import shutil
 import importlib.util
 import json
 import datetime
@@ -23,9 +24,90 @@ from shared_auth import SharedAuth
 from account_settings import account_page, image_type, save_credentials, trading_stopped, stopped_trading
 
 
+_network_tracker_lock = threading.Lock()
+TRANSFER_QUOTA_BYTES = 3_000_000_000_000
+ORDER_CLEANUP_HISTORY = Path("/opt/kiwoom/state/order-cleanup-runs.jsonl")
+
+
+def server_resource_status():
+    def cpu_ticks():
+        fields = Path("/proc/stat").read_text().splitlines()[0].split()[1:]
+        values = [int(value) for value in fields]
+        idle = values[3] + (values[4] if len(values) > 4 else 0)
+        return sum(values), idle
+
+    first_total, first_idle = cpu_ticks()
+    time.sleep(0.15)
+    second_total, second_idle = cpu_ticks()
+    delta_total = max(1, second_total - first_total)
+    delta_idle = max(0, second_idle - first_idle)
+    memory = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        key, value, *_ = line.split()
+        memory[key.rstrip(":")] = int(value) * 1024
+    memory_total = memory["MemTotal"]
+    memory_available = memory.get("MemAvailable", memory.get("MemFree", 0))
+    memory_used = max(0, memory_total - memory_available)
+    disk = shutil.disk_usage("/")
+
+    interface = next((line.split()[0] for line in Path("/proc/net/route").read_text().splitlines()[1:]
+                      if len(line.split()) > 2 and line.split()[1] == "00000000"), None)
+    if not interface:
+        raise OSError("default network interface unavailable")
+    stats = Path("/sys/class/net") / interface / "statistics"
+    rx_bytes = int((stats / "rx_bytes").read_text())
+    tx_bytes = int((stats / "tx_bytes").read_text())
+    counters = {"rx": rx_bytes, "tx": tx_bytes}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    month = now.strftime("%Y-%m")
+    tracker = Path("/opt/kiwoom/shared-router/secrets/server-network-monthly.json")
+    boot_time = int(next(line.split()[1] for line in Path("/proc/stat").read_text().splitlines()
+                         if line.startswith("btime ")))
+    month_start = datetime.datetime(now.year, now.month, 1, tzinfo=datetime.timezone.utc).timestamp()
+    with _network_tracker_lock:
+        try:
+            state = json.loads(tracker.read_text())
+        except (OSError, ValueError):
+            state = {}
+        if state.get("month") == month and isinstance(state.get("used_bytes"), int):
+            used_transfer = state["used_bytes"]
+            prior = state.get("counters", {})
+            for key in ("rx", "tx"):
+                current = counters[key]
+                previous = prior.get(key)
+                used_transfer += current - previous if isinstance(previous, int) and current >= previous else current
+            tracked_from = state.get("tracked_from")
+        else:
+            # The current server was launched this month, so its interface counters
+            # represent this month's full usage on first initialization.
+            used_transfer = sum(counters.values()) if boot_time >= month_start else 0
+            tracked_from = datetime.datetime.fromtimestamp(boot_time if boot_time >= month_start else now.timestamp(), datetime.timezone.utc).isoformat()
+        state = {"month": month, "used_bytes": used_transfer, "counters": counters, "tracked_from": tracked_from}
+        temporary = tracker.with_suffix(".tmp")
+        temporary.write_text(json.dumps(state))
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, tracker)
+    transfer_remaining = max(0, TRANSFER_QUOTA_BYTES - used_transfer)
+    return {
+        "cpu_cores": os.cpu_count() or 1,
+        "cpu_percent": round(100 * (delta_total - delta_idle) / delta_total, 1),
+        "memory_total_bytes": memory_total,
+        "memory_used_bytes": memory_used,
+        "memory_percent": round(100 * memory_used / memory_total, 1),
+        "disk_total_bytes": disk.total,
+        "disk_used_bytes": disk.used,
+        "disk_free_bytes": disk.free,
+        "transfer_quota_bytes": TRANSFER_QUOTA_BYTES,
+        "transfer_used_bytes": used_transfer,
+        "transfer_remaining_bytes": transfer_remaining,
+        "transfer_estimated": True,
+        "transfer_tracked_from": tracked_from,
+    }
+
+
 STYLE = '<style>body{font-family:system-ui;background:#f2f5f8;color:#142236;margin:0;display:grid;place-items:center;min-height:100vh}main{box-sizing:border-box;background:white;border-radius:20px;padding:30px;width:min(92vw,420px)}label{display:block;margin:18px 0 7px}input,button{box-sizing:border-box;width:100%;padding:13px;font:inherit;border-radius:10px}input{border:1px solid #cdd8e3}button{margin-top:17px;border:0;background:#147a67;color:white;font-weight:700}p{color:#66758a}</style>'
 LOGIN = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>키움 자동매매 · 로그인</title>'+STYLE+'<main><h1>키움 자동매매</h1><form method="post" action="/login"><label for="username">사용자 이름</label><input id="username" name="username" required autocomplete="username"><label for="password">비밀번호</label><input id="password" name="password" type="password" required autocomplete="current-password"><button>로그인</button></form><p><a href="/signup">초대받아 회원가입하기</a></p></main></html>'
-SIGNUP = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>키움 자동매매 · 회원가입</title>'+STYLE+'<main><h1>회원가입</h1><p>관리자에게 받은 초대 코드로 가입하고 로그인 ID를 직접 정합니다.</p><form method="post" action="/signup" enctype="multipart/form-data"><label for="invite">초대 코드</label><input id="invite" name="invite" required autocomplete="off"><label for="username">사용할 ID</label><input id="username" name="username" pattern="[a-z][a-z0-9-]{2,30}" minlength="3" maxlength="31" required autocomplete="username"><p>영문 소문자로 시작하는 3~31자의 영문 소문자·숫자·-</p><label for="password">비밀번호 (10자 이상)</label><input id="password" name="password" type="password" minlength="10" required autocomplete="new-password"><label for="confirm_password">비밀번호 확인</label><input id="confirm_password" name="confirm_password" type="password" minlength="10" required autocomplete="new-password"><label for="photo">프로필 사진 (선택)</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><div id="photo-preview-wrap" hidden style="margin-top:12px"><img id="photo-preview" alt="선택한 프로필 사진 미리보기" style="width:88px;height:88px;object-fit:cover;border-radius:16px"><p id="photo-name"></p></div><p id="photo-error" role="alert"></p><small>JPG·PNG·WebP, 최대 256KB</small><button>회원가입</button></form><p><a href="/login">로그인으로 돌아가기</a></p></main><script>const photoInput=document.querySelector("#photo"),photoPreview=document.querySelector("#photo-preview"),photoWrap=document.querySelector("#photo-preview-wrap"),photoName=document.querySelector("#photo-name"),photoError=document.querySelector("#photo-error");let photoUrl;photoInput.addEventListener("change",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=undefined;photoPreview.removeAttribute("src");photoWrap.hidden=true;photoError.textContent="";const file=photoInput.files[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>262144){photoInput.value="";photoError.textContent="JPG·PNG·WebP 사진을 256KB 이하로 선택해 주세요.";return}photoUrl=URL.createObjectURL(file);photoPreview.src=photoUrl;photoName.textContent=file.name;photoWrap.hidden=false});</script></html>'
+SIGNUP = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>키움 자동매매 · 회원가입</title>'+STYLE+'<main><h1>회원가입</h1><p>관리자에게 받은 초대 코드로 가입하고 로그인 ID를 직접 정합니다.</p><form method="post" action="/signup" enctype="multipart/form-data"><label for="invite">초대 코드</label><input id="invite" name="invite" required autocomplete="off"><label for="username">사용할 ID</label><input id="username" name="username" pattern="[a-z][a-z0-9-]{2,30}" minlength="3" maxlength="31" required autocomplete="username"><p>영문 소문자로 시작하는 3~31자의 영문 소문자·숫자·-</p><label for="password">비밀번호 (10자 이상)</label><input id="password" name="password" type="password" minlength="10" required autocomplete="new-password"><label for="confirm_password">비밀번호 확인</label><input id="confirm_password" name="confirm_password" type="password" minlength="10" required autocomplete="new-password"><label for="photo">프로필 사진 (선택)</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><div id="photo-preview-wrap" hidden style="margin-top:12px"><img id="photo-preview" alt="선택한 프로필 사진 미리보기" style="width:88px;height:88px;object-fit:cover;border-radius:16px"><p id="photo-name"></p></div><p id="photo-error" role="alert"></p><small>JPG·PNG·WebP, 최대 5MB</small><button>회원가입</button></form><p><a href="/login">로그인으로 돌아가기</a></p></main><script>const photoInput=document.querySelector("#photo"),photoPreview=document.querySelector("#photo-preview"),photoWrap=document.querySelector("#photo-preview-wrap"),photoName=document.querySelector("#photo-name"),photoError=document.querySelector("#photo-error");let photoUrl;photoInput.addEventListener("change",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=undefined;photoPreview.removeAttribute("src");photoWrap.hidden=true;photoError.textContent="";const file=photoInput.files[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880){photoInput.value="";photoError.textContent="JPG·PNG·WebP 사진을 5MB 이하로 선택해 주세요.";return}photoUrl=URL.createObjectURL(file);photoPreview.src=photoUrl;photoName.textContent=file.name;photoWrap.hidden=false});</script></html>'
 
 
 READ_ONLY_POST_PATHS = frozenset({
@@ -153,7 +235,7 @@ class SharedGateway:
                     return parse_qs(self.body().decode()), None
                 if "\r" in content_type or "\n" in content_type or len(content_type) > 200:
                     raise ValueError("invalid multipart header")
-                envelope = ("Content-Type: " + content_type + "\r\nMIME-Version: 1.0\r\n\r\n").encode() + self.body(300000)
+                envelope = ("Content-Type: " + content_type + "\r\nMIME-Version: 1.0\r\n\r\n").encode() + self.body(5400000)
                 message = BytesParser(policy=policy.default).parsebytes(envelope)
                 if not message.is_multipart() or len(message.get_payload()) > 7:
                     raise ValueError("invalid multipart body")
@@ -165,7 +247,7 @@ class SharedGateway:
                     name = part.get_param("name", header="content-disposition")
                     value = part.get_payload(decode=True)
                     if name == "photo":
-                        if photo is not None or value is None or len(value) > 262144:
+                        if photo is not None or value is None or len(value) > 5242880:
                             raise ValueError("invalid photo")
                         if value:
                             if image_type(value) != part.get_content_type():
@@ -228,7 +310,7 @@ class SharedGateway:
                     return self.respond(403, "Forbidden")
                 try:
                     body = json.dumps(kakao_payload).encode() if kakao_payload is not None else self.body() if self.command == "POST" else None
-                    if app.read_only_dashboard:
+                    if app.read_only_dashboard or tenant.get("read_only_dashboard", False):
                         allowed = (
                             self.command == "GET"
                             and self.path == "/account/kakao/status"
@@ -284,6 +366,33 @@ class SharedGateway:
                 spec.loader.exec_module(module)
                 self.respond(200, json.dumps(module.read_status()), "application/json")
 
+            def order_cleanup_history(self):
+                path = ORDER_CLEANUP_HISTORY
+                records = []
+                try:
+                    lines = path.read_text().splitlines()
+                except OSError:
+                    lines = []
+                for line in reversed(lines):
+                    try:
+                        item = json.loads(line)
+                        if not isinstance(item, dict) or item.get("status") not in {"success", "failure"}:
+                            continue
+                        datetime.datetime.fromisoformat(item["run_at"])
+                        records.append({
+                            "run_at": item["run_at"],
+                            "status": item["status"],
+                            "deleted": max(0, int(item.get("deleted", 0))),
+                            "retained": max(0, int(item["retained"])) if item.get("retained") is not None else None,
+                            "unverified": max(0, int(item["unverified"])) if item.get("unverified") is not None else None,
+                            "message": "실행 중 오류가 발생했습니다." if item["status"] == "failure" else str(item.get("message", "완료"))[:120],
+                        })
+                    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+                        continue
+                    if len(records) >= 30:
+                        break
+                self.respond(200, json.dumps({"items": records}), "application/json")
+
             def change_history(self, tenant):
                 if tenant.get("tenant_id") not in (None, "owner"):
                     return self.respond(403, json.dumps({"error": "owner_only"}), "application/json")
@@ -291,6 +400,7 @@ class SharedGateway:
                     ("대시보드", Path(tenant["dashboard_root"])),
                     ("백업도구", Path("/opt/kiwoom/backup-tools")),
                     ("서버코드", Path("/opt/kiwoom/current")),
+                    ("서비스 설정", Path("/etc/systemd/system")),
                 )
                 allowed = {".py", ".js", ".html", ".css", ".sh", ".service", ".txt", ".md"}
                 items = []
@@ -302,6 +412,8 @@ class SharedGateway:
                         for name in files:
                             path = Path(directory) / name
                             if path.suffix.lower() not in allowed or path.is_symlink():
+                                continue
+                            if root.name == "system" and (path.suffix.lower() not in {".service", ".timer"} or not name.startswith(("moa-", "kiwoom-"))):
                                 continue
                             try:
                                 stat = path.stat()
@@ -327,8 +439,36 @@ class SharedGateway:
                     {"description": "자동 거래비용 수집기 추가", "modified_at": "2026-10-07T07:32:23+00:00"},
                     {"description": "코드·DB 백업 및 비용 수집 서비스·타이머 구성", "modified_at": "2026-10-07T07:32:23+00:00"},
                 ]
+                change_log_path = app.root / "change-history.json"
+                recorded_changes = []
+                try:
+                    change_log = json.loads(change_log_path.read_text())
+                    candidates = change_log.get("items", []) if isinstance(change_log, dict) else []
+                    if isinstance(candidates, list):
+                        for entry in candidates:
+                            if not isinstance(entry, dict):
+                                continue
+                            description = entry.get("description")
+                            name = entry.get("name")
+                            modified_at = entry.get("modified_at")
+                            if not all(isinstance(value, str) and value.strip() for value in (description, name, modified_at)):
+                                continue
+                            datetime.datetime.fromisoformat(modified_at)
+                            recorded_changes.append({"description": description, "modified_at": modified_at, "name": name})
+                except (OSError, ValueError, TypeError):
+                    pass
+                highlights.extend({"description": item["description"], "modified_at": item["modified_at"]} for item in recorded_changes)
+                annotated_files = {(item["name"], item["modified_at"]) for item in recorded_changes}
+                kst = datetime.timezone(datetime.timedelta(hours=9))
+                today_kst = datetime.datetime.now(kst).date()
+                highlights.extend(
+                    {"description": "오늘 수정 파일 · " + item["name"], "modified_at": item["modified_at"]}
+                    for item in items
+                    if datetime.datetime.fromisoformat(item["modified_at"]).astimezone(kst).date() == today_kst
+                    and (item["name"], item["modified_at"]) not in annotated_files
+                )
                 highlights.sort(key=lambda item: item["modified_at"], reverse=True)
-                self.respond(200, json.dumps({"highlights": highlights, "items": items[:30]}), "application/json")
+                self.respond(200, json.dumps({"highlights": highlights, "items": items[:100]}), "application/json")
 
             def do_GET(self):
                 parsed = urlsplit(self.path)
@@ -373,11 +513,20 @@ class SharedGateway:
                         return self.respond(401, "Login required")
                     try:
                         with self.photo_file(user).open("rb") as photo:
-                            data = photo.read(262145)
+                            data = photo.read(5242881)
                         kind = image_type(data)
                         return self.respond(200, data, kind) if kind else self.respond(404, "Not found")
                     except OSError:
                         return self.respond(404, "Not found")
+                if path == "/v1/server/status":
+                    if not user:
+                        return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
+                    if user.get("tenant_id") != "owner":
+                        return self.respond(403, json.dumps({"error": "forbidden"}), "application/json")
+                    try:
+                        return self.respond(200, json.dumps(server_resource_status()), "application/json")
+                    except (OSError, ValueError, IndexError, ZeroDivisionError):
+                        return self.respond(503, json.dumps({"error": "server_status_unavailable"}), "application/json")
                 if path == "/v1/backup/status":
                     if not user:
                         return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
@@ -388,6 +537,12 @@ class SharedGateway:
                     tenant = dict(app.tenant_for(user) or {})
                     tenant["tenant_id"] = user.get("tenant_id")
                     return self.change_history(tenant)
+                if path == "/v1/order-cleanup/history":
+                    if not user:
+                        return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
+                    if user.get("tenant_id") != "owner":
+                        return self.respond(403, json.dumps({"error": "forbidden"}), "application/json")
+                    return self.order_cleanup_history()
                 if path.startswith("/v1/"):
                     if not user:
                         return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
@@ -455,7 +610,7 @@ class SharedGateway:
                     if not (re.fullmatch(r"[A-Za-z0-9_-]{43}", supplied_csrf) and re.fullmatch(r"[A-Za-z0-9_-]{43}", cookie_csrf) and hmac.compare_digest(supplied_csrf, cookie_csrf)):
                         return self.respond(403, "Forbidden")
                     try:
-                        data = self.body(262144)
+                        data = self.body(5242880)
                         kind = image_type(data)
                         if not kind or kind != self.headers.get("Content-Type"):
                             return self.respond(400, "Invalid image")
@@ -506,9 +661,9 @@ class SharedGateway:
                                 with stopped_trading(tenant.get("auto_trading_state_file")) as stopped:
                                     if not stopped:
                                         return self.account(user, "자동매매가 실행 중이거나 미처리 주문이 있어 키움 연결정보를 변경할 수 없습니다.")
-                                    save_credentials(Path(tenant[key]), kind, data.get("key", [""])[0], data.get("secret", [""])[0])
+                                    save_credentials(Path(tenant[key]), kind, data.get("key", [""])[0], data.get("secret", [""])[0], read_gid=tenant.get("credential_read_gid"))
                             else:
-                                save_credentials(Path(tenant[key]), kind, data.get("key", [""])[0], data.get("secret", [""])[0])
+                                save_credentials(Path(tenant[key]), kind, data.get("key", [""])[0], data.get("secret", [""])[0], read_gid=tenant.get("credential_read_gid"))
                     except (OSError, ValueError):
                         return self.account(user, "연결정보를 저장하지 못했습니다. 값을 확인해 주세요.")
                     return self.respond(303, extra={"Location": "/account"})
