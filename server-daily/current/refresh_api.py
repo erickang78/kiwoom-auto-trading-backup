@@ -264,7 +264,9 @@ class Handler(BaseHTTPRequestHandler):
             if is_trade:
                 return self._json(200, trade_route(self.path, body))
             if is_news:
-                from news_api import stock_news
+                from news_api import market_news, stock_news
+                if body.get('scope') == 'market':
+                    return self._json(200, market_news(str(body.get('market', ''))))
                 return self._json(200, stock_news(str(body.get('market', '')), str(body.get('code', '')), str(body.get('name', ''))))
             if is_quote_domestic:
                 return self._json(200, domestic_quote(str(body.get('code', ''))))

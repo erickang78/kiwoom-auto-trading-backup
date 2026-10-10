@@ -25,7 +25,7 @@ def prepare(kind,stage):
             if photos.is_symlink():raise ValueError('photo_directory_symlink')
             for p in photos.iterdir():
                 if p.is_symlink() or not p.is_file():raise ValueError('photo_path_invalid')
-                if p.stat().st_size>262144:raise ValueError('photo_size_invalid')
+                if p.stat().st_size>5*1024*1024:raise ValueError('photo_size_invalid')
                 target=stage/'photos'/p.name;target.parent.mkdir(exist_ok=True,mode=0o700);target.write_bytes(p.read_bytes());target.chmod(0o600);files.append(str(target.relative_to(stage)))
         manifest=dict(format=1,kind=kind,files=[dict(path=n,sha256=db_backup.digest(stage/n)) for n in files],integrity='ok',session_policy='restore passwords; review/invalidate sessions before reuse')
         (stage/'manifest.json').write_text(json.dumps(manifest));files.append('manifest.json')

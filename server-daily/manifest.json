@@ -22,8 +22,8 @@
     },
     {
       "path": "backup-tools/backup_local.py",
-      "sha256": "e6904fee419cdb771fa5e7264dc6bc6b3249bf846358bdbc27ce026cdbb8f1d6",
-      "bytes": 5858
+      "sha256": "d1880d961f9a2e2707478604a10d92784ed7e18078dbb0ac8f6a5ccf43a40f8a",
+      "bytes": 5863
     },
     {
       "path": "backup-tools/check_repository_secrets.py",
@@ -257,8 +257,8 @@
     },
     {
       "path": "current/news_api.py",
-      "sha256": "63144b3176ed37656a18b7de2da3b4e562bda0cb7b80073db58b9b5ebe468760",
-      "bytes": 4047
+      "sha256": "ac8f77dba30e26b43b59a39c062b5a9934917057212770c5c900e2442b6f7271",
+      "bytes": 6845
     },
     {
       "path": "current/patch_refresh_api.py",
@@ -282,8 +282,8 @@
     },
     {
       "path": "current/refresh_api.py",
-      "sha256": "154452b0799afd655512b3a2b16e60be5afc794dede60e80efcae6d633dfcd01",
-      "bytes": 14879
+      "sha256": "30bc77f8b6436b3e509f087460018cf6a9c3d3d542b6530f4b29420f6584d4bd",
+      "bytes": 15027
     },
     {
       "path": "current/save_upbit_credentials.py",
@@ -457,8 +457,8 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "9e043f7fabaa99f02a063299876b02bd88ba2e005b8e08c11edf435124bf8452",
-      "bytes": 375086
+      "sha256": "e115f17f1d269681d96cf20b5eb5ed1f599fe21bbbcadd056ba34db00657bd0d",
+      "bytes": 381689
     },
     {
       "path": "dashboard/dist/stock-list.js",
