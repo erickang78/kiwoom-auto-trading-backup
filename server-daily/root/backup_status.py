@@ -60,7 +60,7 @@ def _read_local(path, now, kind):
     return result
 
 
-def read_status(path='/opt/kiwoom/backup-status/status.json',now=None,kind='database'):
+def _read_status_without_smsg(path='/opt/kiwoom/backup-status/status.json',now=None,kind='database'):
     now=now or dt.datetime.now(dt.timezone.utc)
     directory=Path(path).parent
     trading=directory/'local-trading-status.json'
@@ -72,4 +72,22 @@ def read_status(path='/opt/kiwoom/backup-status/status.json',now=None,kind='data
     result['code']['github']=_read_status_legacy(directory/'code-status.json',now,'code')
     if result['code']['github']['status']=='ok':result['code']['storage']='encrypted_local_and_private_github'
     result['storage_notice']='거래·회원: 서버와 암호화 S3 백업 · 코드: 서버 내 암호화 + 비공개 GitHub' if result['code']['github']['status']=='ok' else '거래·회원: 서버와 암호화 S3 백업 · 코드: 외부 백업 상태 확인 필요'
+    return result
+
+def read_status(path='/opt/kiwoom/backup-status/status.json',now=None,kind='database'):
+    now=now or dt.datetime.now(dt.timezone.utc)
+    result=_read_status_without_smsg(path,now,kind)
+    result['smsg']={}
+    try:
+        items=json.loads(Path('/opt/kiwoom/backup-status/smsg-status.json').read_text())
+        for key in ('github','code','data'):
+            data=items.get(key,{})
+            entry={'status':'never','last_success':data.get('last_success'),'file_count':data.get('file_count'),'schedule_kst':data.get('schedule_kst')}
+            if data.get('ok') is False:entry['status']='failed'
+            elif entry['last_success']:
+                time=dt.datetime.fromisoformat(entry['last_success'])
+                if time.tzinfo is None or time>now+dt.timedelta(minutes=5):entry['status']='unavailable'
+                else:entry['status']='stale' if (now-time).total_seconds()>=STALE_AFTER else ('ok' if data.get('ok') is True else 'unavailable')
+            result['smsg'][key]=entry
+    except (OSError,ValueError,TypeError,AttributeError):pass
     return result

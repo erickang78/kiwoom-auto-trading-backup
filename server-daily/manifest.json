@@ -32,8 +32,8 @@
     },
     {
       "path": "backup-tools/dashboard-status.js",
-      "sha256": "02a15b8a485f6dce7e46207a34010ca49a32f189835dd4059613611c6554da1b",
-      "bytes": 11888
+      "sha256": "0bd2f783c44d6a480cc52aa5556fb56a27ac608aae40f24c3da92639cc7bb138",
+      "bytes": 12976
     },
     {
       "path": "backup-tools/recovery-public.crt",
@@ -54,6 +54,11 @@
       "path": "config/nginx/sites-enabled/kiwoom-login",
       "sha256": "3e4618485f786da73cdc34760a512e06155c9b63f53ca8c57eff5342474e1b6a",
       "bytes": 1036
+    },
+    {
+      "path": "config/nginx/sites-enabled/smsg",
+      "sha256": "c1272ad91e9927bcbfb27f030dee10f84047b36977b9b9a8e99bb6f12bb60381",
+      "bytes": 647
     },
     {
       "path": "config/systemd/kiwoom-code-backup.service",
@@ -457,8 +462,8 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "e115f17f1d269681d96cf20b5eb5ed1f599fe21bbbcadd056ba34db00657bd0d",
-      "bytes": 381689
+      "sha256": "bc5259b556d6da18571aee6081d7e712b4bdcf3c2d10f1b7f3fd3b6d4b200190",
+      "bytes": 383358
     },
     {
       "path": "dashboard/dist/stock-list.js",
@@ -467,8 +472,8 @@
     },
     {
       "path": "root/backup_status.py",
-      "sha256": "dc4c4627582bdb63c50f359cfff909af119617c4305bf282e199a47a25993a64",
-      "bytes": 4752
+      "sha256": "764396e6c1d1e50538fd207f3fa53f6104c3f615cd5d4124be1cf10134c35ee4",
+      "bytes": 5850
     },
     {
       "path": "root/dashboard_gateway.py",
