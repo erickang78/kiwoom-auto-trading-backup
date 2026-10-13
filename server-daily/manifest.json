@@ -212,8 +212,8 @@
     },
     {
       "path": "current/auto_trading.py",
-      "sha256": "401fc5cb8b7db8b52b98031e9a8edc928ab88b4c159c0f4fcce04b4170cd761b",
-      "bytes": 37848
+      "sha256": "0732408b5b09e10489ccbd34921f3e8065742bf523dec1909f4d9fbcac7ed0bd",
+      "bytes": 38010
     },
     {
       "path": "current/broker_read.py",
@@ -412,8 +412,8 @@
     },
     {
       "path": "current/trade_sources.py",
-      "sha256": "b28b971771ec2a2f689762e5a8d884a17391987da247d4413febdc3a9ea0c481",
-      "bytes": 3765
+      "sha256": "abd972b88dedca6cefe261dc358b8b257db50936d16766f59d5b4acf49a1b155",
+      "bytes": 3967
     },
     {
       "path": "current/trading_api.py",

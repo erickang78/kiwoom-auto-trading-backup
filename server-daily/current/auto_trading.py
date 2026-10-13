@@ -117,8 +117,10 @@ def control(body, path=DB, control_path=CONTROL):
                 order['order'] = json.loads(order.pop('payload'))
                 if order['id'] in profits:
                     order['sale_profit'] = profits[order['id']]
-                order['trading_source'] = 'manual' if order.get('external_execution') else 'automatic'
-                order['order']['trading_source'] = order['trading_source']
+                source = 'manual' if order['order'].get('manual_exit') or order['order'].get('trading_source') == 'manual' or order.get('external_execution') else 'automatic'
+                order['trading_source'] = source
+                order['manual_exit'] = source == 'manual'
+                order['order']['trading_source'] = source
                 order.pop('dedup', None)
                 failure = db.execute('SELECT data FROM intent_failures WHERE intent_id=?', (order['id'],)).fetchone()
                 if failure:

@@ -33,6 +33,9 @@ def ledger(state):
                 if row['status'] == 'preview':
                     continue
                 payload = json.loads(row['payload'])
+                row_origin = payload.get('trading_source') if origin == 'automatic' else origin
+                if row_origin not in ('automatic', 'manual'):
+                    row_origin = origin
                 mode = payload.get('mode', 'real')
                 market = payload['market']
                 created = (dt.datetime.fromisoformat(row['created']) if origin == 'automatic'
@@ -44,7 +47,7 @@ def ledger(state):
                         unresolved.add((mode, market))
                     continue
                 key = mode, market, day, ident
-                index.setdefault(key, set()).add((origin, payload['code'].removeprefix('A') if market == 'KR' else payload['code']))
+                index.setdefault(key, set()).add((row_origin, payload['code'].removeprefix('A') if market == 'KR' else payload['code']))
     return index, unresolved
 
 
