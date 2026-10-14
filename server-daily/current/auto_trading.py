@@ -171,22 +171,40 @@ def pages(c, api, path, body, key):
     raise RuntimeError('incomplete_account')
 
 
-def number(value):
-    result = Decimal(str(value).replace(',', ''))
-    if not result.is_finite() or result < 0:
+def number(value, diagnostic=None):
+    raw = str(value)
+    try:
+        result = Decimal(raw.replace(',', ''))
+    except Exception:
+        result = None
+    reason = ('not_numeric' if result is None else
+              'not_finite' if not result.is_finite() else
+              'negative' if result < 0 else None)
+    if reason:
+        if diagnostic:
+            # Only broker share quantities reach this logger; account and cash data are excluded.
+            print(json.dumps(dict(event='auto_account_value_invalid', **diagnostic,
+                                  value=raw[:80], value_type=type(value).__name__, reason=reason),
+                             ensure_ascii=False), flush=True)
         raise ValueError('invalid_account_number')
     return result
+
+
+def account_number(value, market, api, field, row):
+    code = stock_code(row.get('stk_cd', ''), market)
+    return number(value, dict(market=market, api=api, field=field, code=code))
 
 
 def stock_code(code, market):
     return str(code).removeprefix('A') if market == 'KR' else str(code)
 
 
-def account_totals(positions, market, quantity_field, sellable_field):
+def account_totals(positions, market, quantity_field, sellable_field, api):
     holdings, sellable = {}, {}
     for p in positions:
         code=stock_code(p['stk_cd'],market)
-        quantity,available=number(p[quantity_field]),number(p[sellable_field])
+        quantity=account_number(p[quantity_field],market,api,quantity_field,p)
+        available=account_number(p[sellable_field],market,api,sellable_field,p)
         if quantity!=quantity.to_integral_value() or available!=available.to_integral_value() or available>quantity:
             raise RuntimeError('account_schema')
         holdings[code]=holdings.get(code,0)+int(quantity)
@@ -198,13 +216,13 @@ def account(c, market):
     if market == 'KR':
         positions = pages(c, 'kt00018', '/api/dostk/acnt', {'qry_tp':'2','dmst_stex_tp':'KRX'}, 'acnt_evlt_remn_indv_tot')
         pending = pages(c, 'ka10075', '/api/dostk/acnt', {'all_stk_tp':'0','trde_tp':'0','stk_cd':'','stex_tp':'0'}, 'oso')
-        holdings,sellable=account_totals(positions,market,'rmnd_qty','trde_able_qty')
-        reserved = {stock_code(p['stk_cd'], market) for p in pending if number(p['oso_qty']) > 0}
+        holdings,sellable=account_totals(positions,market,'rmnd_qty','trde_able_qty','kt00018')
+        reserved = {stock_code(p['stk_cd'], market) for p in pending if account_number(p['oso_qty'],market,'ka10075','oso_qty',p) > 0}
     else:
         positions = pages(c, 'ust21070', '/api/us/acnt', {'stex_tp':'','stk_cd':''}, 'result_list')
         pending = pages(c, 'ust21050', '/api/us/acnt', {'ord_dt':'','slby_tp':'0','stex_tp':'','stk_cd':''}, 'result_list')
-        holdings,sellable=account_totals(positions,market,'poss_qty','sell_alowq')
-        reserved = {str(p['stk_cd']) for p in pending if number(p['ord_remnq']) > 0}
+        holdings,sellable=account_totals(positions,market,'poss_qty','sell_alowq','ust21070')
+        reserved = {str(p['stk_cd']) for p in pending if account_number(p['ord_remnq'],market,'ust21050','ord_remnq',p) > 0}
     return holdings, sellable, reserved
 
 
@@ -454,6 +472,7 @@ def _cycle(market, path=DB, control_path=CONTROL, now=None, client_fn=None, scre
                     pending = db.execute("SELECT payload,applied,strategy FROM intents WHERE market=? AND status IN ('accepted','partial','unknown','reconcile_error')", (market,)).fetchall()
                     pending_orders = [dict(json.loads(x['payload']), applied=x['applied'], strategy=x['strategy']) for x in pending]
                     blocked = reserved | {x['code'] for x in pending_orders}
+                    stage = 'ownership_exposure'
                     account_used, owned_slots = budgets.exposure(db,market)
                     own_used, own_slots = budgets.exposure(db,market,strategy)
                     used = own_used
@@ -527,6 +546,16 @@ def _cycle(market, path=DB, control_path=CONTROL, now=None, client_fn=None, scre
                     state['status'] = 'monitoring'
                 except Exception as error:
                     diagnostic = dict(stage=stage, error_type=type(error).__name__)
+                    if stage == 'account':
+                        import traceback
+                        detail = str(error).split(' raw=', 1)[0]
+                        detail = re.sub(r'(?<!\d)\d{8,}(?!\d)', '[REDACTED]', detail)[:240]
+                        frames = traceback.extract_tb(error.__traceback__)[-5:]
+                        print(json.dumps(dict(event='auto_account_check_failure', market=market,
+                                              strategy=row['strategy'], error_type=type(error).__name__,
+                                              detail=detail,
+                                              origin=[dict(file=Path(f.filename).name, line=f.lineno, function=f.name) for f in frames]),
+                                         ensure_ascii=False), flush=True)
                     known = ('unknown_order','unverified_order','ownership_mismatch','order_stock_mismatch','order_quantity_mismatch','duplicate_fill','unowned_sale','account_schema','pagination','incomplete_account')
                     if str(error) in known:
                         diagnostic['reason'] = str(error)

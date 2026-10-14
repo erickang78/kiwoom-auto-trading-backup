@@ -30,6 +30,9 @@ def migrate(db):
     intent_columns=[c[1] for c in db.execute('PRAGMA table_info(intents)')]
     if intent_columns and 'remaining' not in intent_columns:
         db.execute('ALTER TABLE intents ADD COLUMN remaining INTEGER')
+    # Abort the migration transaction if a portfolio clone introduced a second owner.
+    for market in ('KR', 'US'):
+        exposure(db, market)
 
 
 def exposure(db, market, strategy=None):
@@ -39,6 +42,11 @@ def exposure(db, market, strategy=None):
     used = Decimal(0)
     for row in rows:
         for key, p in json.loads(row['data'])['positions'].items():
+            expected_key = str(p.get('exchange', '')) + ':' + str(p.get('code', ''))
+            if expected_key != key:
+                raise ValueError('strategy_position_key_mismatch')
+            if p.get('strategy') not in (None, row['strategy']):
+                raise ValueError('strategy_ownership_mismatch')
             if key in positions:
                 raise ValueError('duplicate_strategy_ownership')
             positions[key] = p
@@ -64,6 +72,8 @@ def allocate(db, market, strategy, amount):
     if not isinstance(amount, str) or not amount.isascii() or not amount.isdecimal() or len(amount)>9 or not 0 <= int(amount) <= (100000000 if market == 'KR' else 100000):
         raise ValueError('invalid_auto_budget')
     row = db.execute('SELECT * FROM portfolios WHERE market=? AND strategy=?', (market, strategy)).fetchone()
+    # Validate exclusive market-wide ownership before any allocation or start.
+    exposure(db, market)
     used, _ = exposure(db, market, strategy)
     if Decimal(amount) < used or (row['enabled'] and int(amount) == 0):
         raise ValueError('allocation_below_committed')
