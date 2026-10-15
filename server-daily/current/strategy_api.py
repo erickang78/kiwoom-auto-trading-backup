@@ -12,6 +12,36 @@ STRATEGIES = ('trend', 'breakout', 'pullback', 'reversion', 'momentum')
 _lock = threading.Lock()
 _state = {'status': 'idle', 'processed': 0, 'total': 0, 'failed': 0}
 _expires = 0
+REGIME_INDICES = {'001': 'KOSPI', '101': 'KOSDAQ'}
+
+
+def market_regime(index_rows):
+    """Fail-closed KRX entry filter based on completed KOSPI/KOSDAQ bars."""
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime('%Y%m%d')
+    summaries = {}
+    for code, name in REGIME_INDICES.items():
+        rows = sorted((r for r in index_rows.get(code, [])
+                       if re.fullmatch(r'\d{8}', str(r.get('dt', ''))) and r['dt'] < today),
+                      key=lambda r: r['dt'])
+        if len(rows) < 21 or len({r['dt'] for r in rows}) != len(rows):
+            raise ValueError('insufficient_index_history')
+        closes = [number(r['cur_prc']) for r in rows]
+        if min(closes) <= 0:
+            raise ValueError('invalid_index_history')
+        close = closes[-1]
+        ma20 = sum(closes[-20:]) / 20
+        return5 = 100 * (close / closes[-6] - 1)
+        summaries[code] = {'name': name, 'date': rows[-1]['dt'], 'close': close,
+                           'ma20': ma20, 'return5_pct': return5,
+                           'above_ma20': close > ma20}
+    if len({item['date'] for item in summaries.values()}) != 1:
+        raise ValueError('index_date_mismatch')
+    risk_on = all(item['above_ma20'] and item['return5_pct'] > 0
+                  for item in summaries.values())
+    return {'mode': 'risk_on' if risk_on else 'defensive', 'buy_allowed': risk_on,
+            'date': next(iter(summaries.values()))['date'], 'indices': summaries,
+            'reason': ('두 지수 모두 20일선 위이며 최근 5거래일 상승' if risk_on
+                       else 'KOSPI·KOSDAQ 모두 회복 조건을 충족하기 전까지 신규 매수 보류')}
 
 
 def number(value):
@@ -64,6 +94,21 @@ def _scan():
     global _expires
     try:
         client = _client()
+        today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime('%Y%m%d')
+        index_rows = {}
+        for code in REGIME_INDICES:
+            data, _ = _call(client, 'ka20006', '/api/dostk/chart',
+                            {'inds_cd': code, 'base_dt': today})
+            index_rows[code] = data.get('inds_dt_pole_qry') or []
+        regime = market_regime(index_rows)
+        if not regime['buy_allowed']:
+            with _lock:
+                _state.update(status='ready', groups={key: [] for key in STRATEGIES},
+                              date=regime['date'], valid=0, stale=0, failed=0,
+                              market_regime=regime,
+                              retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
+                _expires = time.monotonic() + 900
+            return
         data, _ = _call(client, 'ka10032', '/api/dostk/rkinfo',
                         {'mrkt_tp': '000', 'mang_stk_incls': '0', 'stex_tp': '1'})
         universe, seen = [], set()
@@ -108,11 +153,15 @@ def _scan():
         with _lock:
             _state.update(status='ready', groups=groups, date=latest,
                           valid=len(current), stale=len(results)-len(current),
+                          market_regime=regime,
                           retrieved_at=dt.datetime.now(dt.timezone.utc).isoformat())
             _expires = time.monotonic() + 900
     except Exception:
         with _lock:
-            _state.update(status='error', message='시세 분석에 실패했습니다. 잠시 후 다시 조회해 주세요.')
+            _state.update(status='error', buy_allowed=False,
+                          market_regime={'mode': 'unknown', 'buy_allowed': False,
+                                         'reason': '시장 지수 확인 실패 · 신규 매수 차단'},
+                          message='시장 지수 또는 시세 분석에 실패했습니다. 보유 종목 관리는 계속하고 신규 매수는 차단합니다.')
             _expires = time.monotonic() + 30
 
 
@@ -131,5 +180,7 @@ def screen(strategy='trend', market='KR'):
             threading.Thread(target=_scan, daemon=True).start()
         result = copy.deepcopy(_state)
     groups = result.pop('groups', {})
-    result.update(market='KR', currency='KRW', strategy=strategy, stocks=groups.get(strategy, []), orders_enabled=False)
+    result.update(market='KR', currency='KRW', strategy=strategy,
+                  stocks=groups.get(strategy, []), orders_enabled=False,
+                  buy_allowed=result.get('market_regime', {}).get('buy_allowed', False))
     return result

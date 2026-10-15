@@ -312,8 +312,8 @@
     },
     {
       "path": "current/strategy_api.py",
-      "sha256": "32e9ad8273476d991be174679fc9fd942842fa48dadb39fb7787be203c9ea4f5",
-      "bytes": 6183
+      "sha256": "a03468e7234d89154caf47ee014d68a24e58c03bcc0403b4ba1224c4dd95ff63",
+      "bytes": 9143
     },
     {
       "path": "current/strategy_budget.py",
