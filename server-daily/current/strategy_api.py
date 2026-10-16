@@ -15,8 +15,8 @@ _expires = 0
 REGIME_INDICES = {'001': 'KOSPI', '101': 'KOSDAQ'}
 
 
-def market_regime(index_rows):
-    """Fail-closed KRX entry filter based on completed KOSPI/KOSDAQ bars."""
+def market_regime(index_rows, current_indices=None):
+    """Fail-closed KRX entry gate using completed bars and live breadth."""
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime('%Y%m%d')
     summaries = {}
     for code, name in REGIME_INDICES.items():
@@ -31,17 +31,29 @@ def market_regime(index_rows):
         close = closes[-1]
         ma20 = sum(closes[-20:]) / 20
         return5 = 100 * (close / closes[-6] - 1)
+        live = (current_indices or {}).get(code, {})
+        try:
+            change_pct = float(str(live['flu_rt']).replace(',', '').replace('%', ''))
+            rising, falling = int(str(live['rising']).replace(',', '')), int(str(live['fall']).replace(',', ''))
+        except (KeyError, TypeError, ValueError):
+            change_pct, rising, falling = 0.0, 0, 0
         summaries[code] = {'name': name, 'date': rows[-1]['dt'], 'close': close,
                            'ma20': ma20, 'return5_pct': return5,
-                           'above_ma20': close > ma20}
+                           'above_ma20': close > ma20, 'change_pct': change_pct,
+                           'rising': rising, 'falling': falling}
     if len({item['date'] for item in summaries.values()}) != 1:
         raise ValueError('index_date_mismatch')
-    risk_on = all(item['above_ma20'] and item['return5_pct'] > 0
-                  for item in summaries.values())
-    return {'mode': 'risk_on' if risk_on else 'defensive', 'buy_allowed': risk_on,
+    risk_on = all(item['above_ma20'] and item['return5_pct'] > 0 for item in summaries.values())
+    rebound = (not risk_on and all(item['change_pct'] > 0 and item['rising'] > item['falling']
+                                   for item in summaries.values()))
+    mode = 'risk_on' if risk_on else 'rebound' if rebound else 'defensive'
+    return {'mode': mode, 'buy_allowed': risk_on or rebound,
+            'buy_budget_fraction': 1.0 if risk_on else 0.25 if rebound else 0.0,
+            'max_new_entries_per_day': 1 if rebound else 0,
             'date': next(iter(summaries.values()))['date'], 'indices': summaries,
             'reason': ('두 지수 모두 20일선 위이며 최근 5거래일 상승' if risk_on
-                       else 'KOSPI·KOSDAQ 모두 회복 조건을 충족하기 전까지 신규 매수 보류')}
+                       else '두 지수 동반 반등 · 축소 예산으로 전략별 하루 1회 매수 허용' if rebound
+                       else '지수 반등 확인 전까지 신규 매수 보류')}
 
 
 def number(value):
@@ -100,7 +112,12 @@ def _scan():
             data, _ = _call(client, 'ka20006', '/api/dostk/chart',
                             {'inds_cd': code, 'base_dt': today})
             index_rows[code] = data.get('inds_dt_pole_qry') or []
-        regime = market_regime(index_rows)
+        current_indices = {}
+        for code in REGIME_INDICES:
+            data, _ = _call(client, 'ka20001', '/api/dostk/sect',
+                            {'mrkt_tp': '0' if code == '001' else '1', 'inds_cd': code})
+            current_indices[code] = {key: data.get(key) for key in ('flu_rt', 'rising', 'fall')}
+        regime = market_regime(index_rows, current_indices)
         if not regime['buy_allowed']:
             with _lock:
                 _state.update(status='ready', groups={key: [] for key in STRATEGIES},
@@ -182,5 +199,7 @@ def screen(strategy='trend', market='KR'):
     groups = result.pop('groups', {})
     result.update(market='KR', currency='KRW', strategy=strategy,
                   stocks=groups.get(strategy, []), orders_enabled=False,
-                  buy_allowed=result.get('market_regime', {}).get('buy_allowed', False))
+                  buy_allowed=result.get('market_regime', {}).get('buy_allowed', False),
+                  buy_budget_fraction=result.get('market_regime', {}).get('buy_budget_fraction', 0.0),
+                  max_new_entries_per_day=result.get('market_regime', {}).get('max_new_entries_per_day', 0))
     return result

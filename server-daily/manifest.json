@@ -212,8 +212,8 @@
     },
     {
       "path": "current/auto_trading.py",
-      "sha256": "459e5a5c5f2109974e77c310975c851e3b325be770d8137e7605cf0545883950",
-      "bytes": 39807
+      "sha256": "545ff6201f3d245889de1958beb2e5c6a857e25aad387dfa3b1e59942d579a61",
+      "bytes": 42186
     },
     {
       "path": "current/broker_read.py",
@@ -312,8 +312,8 @@
     },
     {
       "path": "current/strategy_api.py",
-      "sha256": "a03468e7234d89154caf47ee014d68a24e58c03bcc0403b4ba1224c4dd95ff63",
-      "bytes": 9143
+      "sha256": "85f8666a47d01c2d20248ed12681647730f084aa1c1923cce21824c6a30bda65",
+      "bytes": 10602
     },
     {
       "path": "current/strategy_budget.py",

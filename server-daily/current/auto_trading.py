@@ -18,6 +18,26 @@ STOCK_MARKETS = {'day': None, 'rows': {}}
 REAL_RULES = dict(quantity=1, quantity_currency='KRW', low_price_exclusive=10000, low_price_quantity=10, mid_price_exclusive=30000, mid_price_quantity=4, max_positions=10, take_profit_pct=5, stop_loss_pct=-3, poll_seconds=60)
 
 
+def rebound_entries_today(db, market, strategy, now):
+    day_start = now.astimezone(dt.timezone(dt.timedelta(hours=9))).replace(
+        hour=0, minute=0, second=0, microsecond=0).astimezone(dt.timezone.utc).isoformat()
+    return db.execute("SELECT COUNT(*) FROM intents WHERE market=? AND strategy=? AND created>=? AND status IN ('accepted','partial','filled','unknown','reconcile_error')",
+                      (market, strategy, day_start)).fetchone()[0]
+
+
+def rebound_market_open(client):
+    """Recheck the intraday index breadth immediately before a rebound buy."""
+    for code in ('001', '101'):
+        data, _ = trade.call(client, 'ka20001', '/api/dostk/sect',
+                             {'mrkt_tp': '0' if code == '001' else '1', 'inds_cd': code})
+        change = float(str(data.get('flu_rt', '')).replace(',', '').replace('%', ''))
+        rising = int(str(data.get('rising', '')).replace(',', ''))
+        falling = int(str(data.get('fall', '')).replace(',', ''))
+        if change <= 0 or rising <= falling:
+            return False
+    return True
+
+
 class ClosingConnection(sqlite3.Connection):
     def __exit__(self, *args):
         try:
@@ -503,7 +523,22 @@ def _cycle(market, path=DB, control_path=CONTROL, now=None, client_fn=None, scre
                                 state['issues'].append(order['code']+': 시장 미확인 주문 점검 대기'); continue
                             if holdings.get(order['code'],0) or order['exchange']+':'+order['code'] in owned_slots:
                                 state['issues'].append(order['code']+': 기존 계좌 보유로 매수 제외'); continue
-                            if slots >= REAL_RULES['max_positions'] or used+price*quantity*Decimal('1.01') > Decimal(current['budget']) or account_used+price*quantity*Decimal('1.01') > market_cap:
+                            regime = scan.get('market_regime') or {}
+                            if market == 'KR' and regime.get('mode') not in ('risk_on', 'rebound'):
+                                state['issues'].append(order['code']+': 시장 회복 조건 미충족 · 신규 매수 보류'); continue
+                            budget_limit = Decimal(current['budget'])
+                            if regime.get('mode') == 'rebound':
+                                try:
+                                    rebound_open = rebound_market_open(c)
+                                except Exception:
+                                    rebound_open = False
+                                if not rebound_open:
+                                    state['issues'].append(order['code']+': 장중 반등 약화·지수 재확인 실패로 매수 보류'); continue
+                                daily_limit = int(regime.get('max_new_entries_per_day', 0))
+                                if rebound_entries_today(db, market, row['strategy'], now) >= daily_limit:
+                                    state['issues'].append(order['code']+': 하락장 반등 모드 · 전략별 하루 신규 매수 한도 도달'); continue
+                                budget_limit *= Decimal(str(regime.get('buy_budget_fraction', 0)))
+                            if slots >= REAL_RULES['max_positions'] or used+price*quantity*Decimal('1.01') > budget_limit or account_used+price*quantity*Decimal('1.01') > market_cap:
                                 state['issues'].append(order['code']+': 예산·최대 보유 한도로 매수 제외'); continue
                             if not can_buy(c, order):
                                 state['issues'].append(order['code']+': 주문가능 현금 부족'); continue
