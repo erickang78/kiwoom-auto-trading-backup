@@ -211,10 +211,11 @@ class Handler(BaseHTTPRequestHandler):
         is_strategy = self.path == '/v1/market/strategy'
         is_signal_validation = self.path == '/v1/market/signal-validation'
         is_news = self.path == '/v1/market/news'
+        is_market_ranking = self.path == '/v1/market/ranking'
         is_auto_trading = self.path == '/v1/trading/auto'
         is_trading_control = self.path == '/v1/trading/control'
         is_kakao = self.path == '/v1/notifications/kakao'
-        is_price = is_kakao or is_auto_trading or is_trading_control or is_news or is_signal_validation or is_strategy or is_quote_domestic or is_quote_us_search or is_quote_us or is_chart_domestic or is_chart_us
+        is_price = is_kakao or is_auto_trading or is_trading_control or is_news or is_market_ranking or is_signal_validation or is_strategy or is_quote_domestic or is_quote_us_search or is_quote_us or is_chart_domestic or is_chart_us
         if not mode and not is_flow and not is_coin and not is_price and not is_trade:
             return self._json(404, {'error': 'not_found'})
         expected = TOKEN_PATH.read_text().strip()
@@ -268,6 +269,9 @@ class Handler(BaseHTTPRequestHandler):
                 if body.get('scope') == 'market':
                     return self._json(200, market_news(str(body.get('market', ''))))
                 return self._json(200, stock_news(str(body.get('market', '')), str(body.get('code', '')), str(body.get('name', ''))))
+            if is_market_ranking:
+                from market_ranking_api import ranking
+                return self._json(200, ranking(str(body.get('kind', 'value'))))
             if is_quote_domestic:
                 return self._json(200, domestic_quote(str(body.get('code', ''))))
             if is_chart_domestic:

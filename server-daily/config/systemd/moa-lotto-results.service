@@ -1,0 +1,15 @@
+[Unit]
+Description=Collect and publish Lotto 6/45 results
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/kiwoom/lotto-collector/publish_results.py /opt/kiwoom/dashboard-source/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f/result.txt
+TimeoutStartSec=120
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/kiwoom/dashboard-source/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f

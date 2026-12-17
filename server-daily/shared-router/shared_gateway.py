@@ -115,7 +115,7 @@ READ_ONLY_POST_PATHS = frozenset({
     "/v1/real/refresh", "/v1/mock/refresh", "/v1/market/investor-flow",
     "/v1/coin/refresh", "/v1/market/quote/domestic", "/v1/market/quote/us/search",
     "/v1/market/quote/us", "/v1/market/chart/domestic", "/v1/market/chart/us",
-    "/v1/market/strategy", "/v1/market/news",
+    "/v1/market/strategy", "/v1/market/news", "/v1/market/ranking",
     "/v1/trade/us/search", "/v1/trade/us/quote",
 })
 READ_ONLY_ACTIONS = {
@@ -194,6 +194,32 @@ class SharedGateway:
 
     def tenant_for(self, user):
         return self.tenants.get(user["tenant_id"]) if user else None
+
+    def notify_owner_login(self, username):
+        """Queue a login notice through the owner's existing Kakao connection."""
+        tenant = self.tenants.get("owner")
+        if not tenant:
+            return
+        try:
+            bearer = Path(tenant["backend_token_file"]).read_text().strip()
+            body = json.dumps({"action": "login_notice", "username": username}).encode()
+            conn = http.client.HTTPConnection("127.0.0.1", int(tenant["api_port"]), timeout=3)
+            try:
+                conn.request("POST", "/v1/notifications/kakao", body=body, headers={
+                    "Authorization": "Bearer " + bearer,
+                    "Origin": tenant["backend_origin"],
+                    "Content-Type": "application/json",
+                })
+                response = conn.getresponse()
+                response.read(4096)
+                if response.status != 200:
+                    print("kakao_login_notice_enqueue_failed", flush=True)
+            finally:
+                conn.close()
+        except (OSError, ValueError, KeyError, TypeError):
+            # A Kakao outage must not prevent a valid user from logging in.
+            print("kakao_login_notice_enqueue_failed", flush=True)
+
 
     def handler(self):
         app = self
@@ -567,6 +593,31 @@ class SharedGateway:
                     if not user:
                         return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
                     return self.proxy(user)
+                # Lotto archive routes
+                if path == "/lotto" or path.startswith("/lotto/"):
+                    if not user:
+                        return self.redirect("/login")
+                    if user.get("tenant_id") != "owner":
+                        return self.respond(403, "Forbidden")
+                    if path == "/lotto":
+                        return self.redirect("/lotto/")
+                    assets = {
+                        "/lotto/": ("index.html", "text/html; charset=utf-8"),
+                        "/lotto/style.css": ("style.css", "text/css; charset=utf-8"),
+                        "/lotto/pick.html": ("pick.html", "text/html; charset=utf-8"),
+                        "/lotto/pick.js": ("pick.js", "text/javascript; charset=utf-8"),
+                        "/lotto/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                        "/lotto/result.txt": ("result.txt", "text/plain; charset=utf-8"),
+                    }
+                    asset = assets.get(path)
+                    if not asset:
+                        return self.respond(404, "Not found")
+                    filename, kind = asset
+                    try:
+                        body = (Path("/opt/kiwoom/dashboard-source/dist") / "lotto-release-5e3f8793085b4789aa25fd44b7a3041f" / filename).read_bytes()
+                    except OSError:
+                        return self.respond(503, "Lotto archive unavailable")
+                    return self.respond(200, body, kind)
                 if path not in ("/", "/index.html", "/stock-list.js"):
                     return self.respond(404, "Not found")
                 if not user:
@@ -589,6 +640,7 @@ class SharedGateway:
                             content = content.replace("</body>", "<script>" + Path(script).read_text() + "</script></body>")
                         if user.get("tenant_id") == "owner":
                             content = content.replace("</body>", settings_script() + "</body>")
+
                         profile_script = "<script>(()=>{const img=document.querySelector('img.ericgolf-logo, .logo img');if(!img)return;img.style.cursor='pointer';img.title='회원정보 수정';img.tabIndex=0;img.setAttribute('role','link');img.setAttribute('aria-label','회원정보 수정');img.onclick=()=>location.assign('/account');img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.assign('/account')}};" + ("img.src='/account/photo';" if self.photo_file(user).is_file() else "") + "})();</script>"
                         content = content.replace("</body>", profile_script + "</body>")
                         footer = '''<style>
@@ -611,6 +663,26 @@ class SharedGateway:
 
             def do_POST(self):
                 path = urlsplit(self.path).path
+                if path == "/v1/notifications/kakao":
+                    user = self.user()
+                    if not user:
+                        return self.respond(401, json.dumps({"error": "login_required"}), "application/json")
+                    if self.headers.get("Origin") != app.origin:
+                        return self.respond(403, "Forbidden")
+                    try:
+                        payload = json.loads(self.body())
+                    except (ValueError, UnicodeDecodeError):
+                        return self.respond(400, json.dumps({"error": "invalid_request"}), "application/json")
+                    if not isinstance(payload, dict):
+                        return self.respond(403, json.dumps({"error": "forbidden"}), "application/json")
+                    action = payload.get("action", "status")
+                    if action == "login_notice":
+                        return self.respond(403, json.dumps({"error": "forbidden"}), "application/json")
+                    if action not in {"status", "setup", "authorize", "disconnect", "test"}:
+                        tenant = app.tenant_for(user) or {}
+                        if not (app.read_only_dashboard or tenant.get("read_only_dashboard", False)):
+                            return self.respond(403, json.dumps({"error": "forbidden"}), "application/json")
+                    return self.proxy(user, kakao_payload=payload)
                 if path.startswith("/v1/"):
                     user = self.user()
                     if not user:
@@ -746,6 +818,7 @@ class SharedGateway:
                 else:
                     token = app.auth.login(username, password)
                     if token:
+                        app.notify_owner_login(username)
                         return self.respond(303, extra={"Location": "/", "Set-Cookie": "moa_shared_session=" + token + "; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax"})
                 with app.lock:
                     when, count = app.failures.get(key, (now, 0))

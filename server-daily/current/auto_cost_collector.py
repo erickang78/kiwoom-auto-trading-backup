@@ -11,8 +11,38 @@ import time
 
 ROOT = Path('/opt/kiwoom')
 COSTS = ROOT / 'state/automatic-execution-costs.json'
+HISTORY_STATUS = ROOT / 'state/actual-cost-history-status.json'
 DB = ROOT / 'state/auto-trading.sqlite3'
 KST = dt.timezone(dt.timedelta(hours=9))
+
+def read_history_status(path=HISTORY_STATUS):
+    try:
+        data = json.loads(Path(path).read_text())
+    except FileNotFoundError:
+        return []
+    if not isinstance(data, dict) or data.get('schema_version') != 1 or not isinstance(data.get('orders'), list):
+        raise ValueError('history_status_schema')
+    return data['orders']
+
+def write_history_status(orders, now, path=HISTORY_STATUS):
+    encoded = json.dumps(dict(schema_version=1, updated_at=now, orders=orders), ensure_ascii=False, indent=2).encode()
+    fd, name = tempfile.mkstemp(prefix='.actual-cost-history-', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(encoded); f.flush(); os.fsync(f.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name): os.unlink(name)
+
+def history_limit(error):
+    # Only the broker's explicit date restriction makes a date permanently unavailable.
+    message = str(error)
+    return type(error).__name__ == 'BrokerError' and 'return_code=20 ' in message and '최근 2개월' in message
+
+def history_order(row):
+    payload = json.loads(row['payload'])
+    return dict(intent_id=row['id'], trade_date=date_of(row), market=row['market'],
+                strategy=row['strategy'], code=payload['code'], side=payload['side'], reason='broker_history_limit')
 
 def number(value):
     value = Decimal(str(value).strip().replace(',', ''))
@@ -212,23 +242,42 @@ def run():
     # Persist today's verified data before a historical query failure can occur.
     total = store(COSTS, incoming)
     pending = [r for r in intents if r['market'] == 'KR' and date_of(r) < today and (confirmed_cost(r, json.loads(r['payload']), known) is None or not confirmed_cost(r, json.loads(r['payload']), known)[2])]
-    dates = sorted({date_of(r) for r in pending})
+    previous_limits = read_history_status()
+    pending_ids = {(r['market'], r['strategy'], r['id']) for r in pending}
+    limited_dates = {r['trade_date'] for r in previous_limits
+                     if r.get('reason') == 'broker_history_limit'
+                     and (r.get('market'), r.get('strategy'), r.get('intent_id')) in pending_ids}
+    dates = sorted({date_of(r) for r in pending} - limited_dates)
+    def save_limits():
+        orders = [history_order(r) for r in pending if date_of(r) in limited_dates]
+        write_history_status(orders, now.isoformat())
+        return len(orders)
+    save_limits()
     past_count = 0
     if dates:
         fills = []; confirmations = []
         for date in dates:
             body = dict(ord_dt=date, stk_bond_tp='1', mrkt_tp='0', sell_tp='0', qry_tp='1', stk_cd='', fr_ord_no='', dmst_stex_tp='%')
-            rows = pages('kt00009', body, 'acnt_ord_cntr_prst_array')
+            try:
+                rows = pages('kt00009', body, 'acnt_ord_cntr_prst_array')
+            except Exception as error:
+                if not history_limit(error): raise
+                limited_dates.add(date)
+                save_limits()
+                continue
             for row in rows: row['_query_date'] = date
             fills.extend(rows)
             body = dict(ord_dt=date, qry_tp='1', stk_bond_tp='1', sell_tp='0', stk_cd='', fr_ord_no='', dmst_stex_tp='%')
             rows = pages('kt00007', body, 'acnt_ord_cntr_prps_dtl')
             for row in rows: row['_query_date'] = date
             confirmations.extend(rows)
-        transactions = pages('kt00015', dict(strt_dt=dates[0], end_dt=today, tp='3', stk_cd='', crnc_cd='KRW', gds_tp='1', frgn_stex_code='', dmst_stex_tp='%', qry_sort_tp='2'), 'trst_ovrl_trde_prps_array')
-        historical = past_records(intents, fills, confirmations, transactions, dates, now.isoformat())
-        past_count = len(historical); total = store(COSTS, historical)
-    print(json.dumps(dict(today_verified=len(incoming), past_verified=past_count, stored_rows=total, unknown_costs_not_assumed_zero=True)))
+        eligible_dates = [date for date in dates if date not in limited_dates]
+        if eligible_dates:
+            transactions = pages('kt00015', dict(strt_dt=eligible_dates[0], end_dt=today, tp='3', stk_cd='', crnc_cd='KRW', gds_tp='1', frgn_stex_code='', dmst_stex_tp='%', qry_sort_tp='2'), 'trst_ovrl_trde_prps_array')
+            historical = past_records(intents, fills, confirmations, transactions, eligible_dates, now.isoformat())
+            past_count = len(historical); total = store(COSTS, historical)
+    print(json.dumps(dict(today_verified=len(incoming), past_verified=past_count, stored_rows=total,
+                          history_outside_window=save_limits(), unknown_costs_not_assumed_zero=True)))
 
 if __name__ == '__main__':
     try:

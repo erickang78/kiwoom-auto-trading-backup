@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="로또 6/45 회차별 당첨번호와 번호 출현 통계">
+<title>로또 아카이브</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="shell mast"><a class="brand" href="#"><span class="logo">●●<br>●●</span> 로또 아카이브</a><nav aria-label="주 메뉴"><a href="/">대시보드</a><a href="#history">당첨 이력</a><a href="#stats">번호 통계</a><a href="pick.html">번호 뽑기</a></nav></div></header>
+<main class="shell">
+<section class="hero" aria-labelledby="hero-title">
+<div class="hero-copy"><p class="eyebrow">LOTTO 6/45</p><h1 id="hero-title">로또 당첨번호</h1><p id="coverage" class="coverage" role="status">당첨 이력을 불러오는 중…</p></div>
+<div class="draw"><div class="draw-head"><h2 id="round">최신 저장 회차</h2><time id="date"></time></div><div id="winning" class="winning"></div><dl id="prizes"></dl></div>
+</section>
+<div class="dashboard">
+<section class="panel" id="history" aria-labelledby="history-title">
+<div class="heading"><div><h2 id="history-title">회차별 당첨 이력</h2><p id="range"></p></div>
+<form id="search"><label class="sr-only" for="query">조회할 회차</label><input id="query" type="search" inputmode="numeric" placeholder="회차 입력" maxlength="12"><button type="submit">조회</button></form></div>
+<p id="feedback" role="status" hidden></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">회차</th><th scope="col">추첨일</th><th scope="col">당첨번호</th><th scope="col">보너스</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+<div class="pager"><button id="prev" disabled>이전</button><span id="page"></span><button id="next" disabled>다음</button></div>
+</section>
+<section class="panel" id="stats" aria-labelledby="stats-title">
+<div class="heading"><div><h2 id="stats-title">번호 출현 통계</h2><p>보너스 번호 제외</p></div><label><span class="sr-only">통계 기간</span><select id="period"><option value="all">전체 회차</option><option value="100">최근 100회</option><option value="20">최근 20회</option></select></label></div>
+<ol id="ranking" class="ranking"></ol>
+<details><summary>전체 45개 번호 보기</summary><div id="all-numbers" class="grid"></div></details>
+</section>
+</div>
+</main>
+<footer class="shell">데이터 출처 · 동행복권 로또 6/45</footer>
+</body>
+</html>

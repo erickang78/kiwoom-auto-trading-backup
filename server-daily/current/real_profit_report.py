@@ -70,6 +70,14 @@ def build_net(db, market, strategy='all', records=None, cost_error=None):
     from auto_performance_net import confirmed_cost, read_costs
     if records is None:
         records, cost_error = read_costs()
+    from auto_cost_collector import read_history_status
+    try:
+        unavailable_history = [r for r in read_history_status()
+                               if r.get('market') == market and (strategy == 'all' or r.get('strategy') == strategy)]
+        history_status_error = None
+    except (OSError, ValueError, TypeError, AttributeError):
+        unavailable_history = []
+        history_status_error = '과거 비용 조회 제한 기록을 확인하지 못했습니다.'
     records = __import__('manual_execution_ledger').merge_costs(db,records,market,strategy if strategy!='all' else None)
     # Missing automatic cost records remain pending; verified manual costs remain usable.
     cost_error = None
@@ -148,4 +156,5 @@ def build_net(db, market, strategy='all', records=None, cost_error=None):
                 costs_included=bool(summary and summary['costs_included']), confirmed_costs_included=True,
                 provisional=bool(summary and summary['provisional']), pending_cost_orders=summary['pending_cost_orders'] if summary else None,
                 denominator_basis='gross_sold_buy_principal', proceeds_basis='gross_proceeds_compatibility_use_net_proceeds',
-                cost_error=cost_error, summary=summary, **groups)
+                cost_error=cost_error, unavailable_history=unavailable_history,
+                history_status_error=history_status_error, summary=summary, **groups)

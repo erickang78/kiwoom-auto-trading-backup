@@ -49,7 +49,8 @@ def fill_rows(path=TRADES):
         db.row_factory=sqlite3.Row
         return [dict(r) for r in db.execute('SELECT id,market,strategy,payload,applied,filled,average,updated FROM intents ORDER BY id')]
 def baseline(db,trades,signals=SIGNALS):
-    db.execute('DELETE FROM cursors');db.execute('DELETE FROM queue')
+    db.execute('DELETE FROM cursors')
+    db.execute('DELETE FROM queue WHERE substr(text,1,?)<>?',(22,'[향힐 리버시티 골프모임 로그인 알림]\n'))
     for r in fill_rows(trades): db.execute('INSERT INTO cursors VALUES(?,?)',(r['id'],r['applied']))
     virtual_baseline(db,signals)
     db.commit()
@@ -76,6 +77,16 @@ def send(db,c,text,call=api):
     template=dict(object_type='text',text=text[:1000],link=dict(web_url=SITE,mobile_web_url=SITE),button_title='대시보드 보기')
     v=call('https://kapi.kakao.com/v2/api/talk/memo/default/send',dict(template_object=json.dumps(template,ensure_ascii=False)),t)
     if v.get('result_code')!=0:raise KakaoError('kakao_request_rejected')
+def enqueue_login_notice(db,c,username,now):
+    if not re.fullmatch(r'[a-z][a-z0-9-]{2,30}',username):raise KakaoError('kakao_invalid_login_account')
+    if not c.get('connected'):return False
+    kst=dt.timezone(dt.timedelta(hours=9))
+    when=dt.datetime.fromtimestamp(now,kst).strftime('%Y-%m-%d %H:%M:%S')
+    text='[키움 자동매매 로그인 알림]\n계정: '+username+'\n로그인 시각: '+when+' (한국시간)'
+    event_id=-secrets.randbelow(1_000_000_000_000_000)-1
+    db.execute("INSERT INTO queue(intent,qty,text,status) VALUES(?,0,?,'pending')",(event_id,text))
+    db.commit()
+    return True
 def control(body,path=DB,trades=TRADES,call=api,now=None,signals=SIGNALS):
     now=now or time.time();action=body.get('action','status')
     with locked(path) as db:
@@ -98,11 +109,15 @@ def control(body,path=DB,trades=TRADES,call=api,now=None,signals=SIGNALS):
             v=call('https://kauth.kakao.com/oauth/token',form)
             if 'talk_message' not in str(v.get('scope','')).split() or not v.get('refresh_token'):raise KakaoError('kakao_message_consent_required')
             token_update(c,v,now);c['connected']=True;c['error']=None;baseline(db,trades,signals);save(db,c)
+            db.execute("UPDATE queue SET due=0 WHERE status IN ('pending','retry') AND substr(text,1,?)=?",(22,'[향힐 리버시티 골프모임 로그인 알림]\n'));db.commit()
         elif action=='disconnect':
             c={k:v for k,v in c.items() if k in ('client_id','client_secret')};baseline(db,trades,signals);save(db,c)
         elif action=='test':
             if not c.get('connected'):raise KakaoError('kakao_reconnect_required')
             send(db,c,'[연결됨] 카카오톡 테스트 메시지입니다. 매수·매도 체결 알림 연결을 확인합니다.',call)
+        elif action=='login_notice':
+            queued=enqueue_login_notice(db,c,str(body.get('username','')),now)
+            return {**public(db,c),'queued':queued}
         elif action!='status':raise KakaoError('kakao_invalid_action')
         return public(db,c)
 

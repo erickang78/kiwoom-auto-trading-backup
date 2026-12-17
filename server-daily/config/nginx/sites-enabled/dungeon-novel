@@ -1,0 +1,27 @@
+server {
+ server_name novel.13-125-8-5.sslip.io;
+ root /var/www/dungeon-novel;
+ index index.html;
+ location / { try_files $uri $uri/ =404; }
+ location ~ /\. { deny all; }
+ add_header X-Content-Type-Options nosniff always;
+
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/novel.13-125-8-5.sslip.io/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/novel.13-125-8-5.sslip.io/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+server {
+    if ($host = novel.13-125-8-5.sslip.io) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+ listen 80;
+ server_name novel.13-125-8-5.sslip.io;
+    return 404; # managed by Certbot
+
+
+}

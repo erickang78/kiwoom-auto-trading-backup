@@ -17,7 +17,19 @@ def run():
         git('fetch','origin',BRANCH)
         if git('rev-parse','--verify',BRANCH,check=False).returncode:git('checkout','-b',BRANCH,'FETCH_HEAD')
         else:
-            git('checkout',BRANCH);git('merge','--ff-only','FETCH_HEAD')
+            git('checkout',BRANCH)
+            if git('merge-base','--is-ancestor','FETCH_HEAD','HEAD',check=False).returncode:
+                if not git('merge-base','--is-ancestor','HEAD','FETCH_HEAD',check=False).returncode:
+                    git('merge','--ff-only','FETCH_HEAD')
+                else:
+                    if git('status','--porcelain').stdout:
+                        raise RuntimeError('backup_worktree_dirty')
+                    stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+                    git('update-ref','refs/backup/pre-merge-local-'+stamp,'HEAD')
+                    git('update-ref','refs/backup/pre-merge-remote-'+stamp,'FETCH_HEAD')
+                    # The next snapshot is generated from production. Preserve the
+                    # other history as a parent without restoring obsolete files.
+                    git('merge','--no-ff','--no-edit','--allow-unrelated-histories','-s','ours','FETCH_HEAD','-m','Preserve both source backup histories')
         with tempfile.TemporaryDirectory(prefix='sanitized-source-',dir=REPO.parent) as td:
             stage=Path(td);_,summary=local.prepare('code',stage);manifest=json.loads((stage/'manifest.json').read_text());target=REPO/'server-daily'
             if target.is_symlink():raise ValueError('snapshot_symlink')

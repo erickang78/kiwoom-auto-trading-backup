@@ -12,8 +12,8 @@
     },
     {
       "path": "backup-tools/backup_code_github.py",
-      "sha256": "f34a369d36ec2371d07e336e95a2e0c44d414e66a1b89559f5396604a1f0572d",
-      "bytes": 3232
+      "sha256": "6f846ef10dfe508ce818a976ddccfd4eab855c575559d389a4238c52bc7e7546",
+      "bytes": 4174
     },
     {
       "path": "backup-tools/backup_external.py",
@@ -51,14 +51,29 @@
       "bytes": 2412
     },
     {
+      "path": "config/nginx/sites-enabled/dungeon-novel",
+      "sha256": "91e608ad95824a88ec186ef6c5e09caf642635e171173aa4c72a73448cb579c8",
+      "bytes": 844
+    },
+    {
+      "path": "config/nginx/sites-enabled/hyanghill",
+      "sha256": "0fc12b81e73b536f3f29974db9b787df0eadf69a2f7ac4586a5a6faf08720a31",
+      "bytes": 695
+    },
+    {
       "path": "config/nginx/sites-enabled/kiwoom-login",
-      "sha256": "3e4618485f786da73cdc34760a512e06155c9b63f53ca8c57eff5342474e1b6a",
-      "bytes": 1036
+      "sha256": "43b2be8f5e159b2fe41524924377b8d757d51f1154ffd3f6b9d7342894662172",
+      "bytes": 1542
+    },
+    {
+      "path": "config/nginx/sites-enabled/n8n",
+      "sha256": "ebeb8f7238d3e9c2f51372ebcf2263a4fdbf4aad5376cb6a369ea571dc1403ea",
+      "bytes": 1211
     },
     {
       "path": "config/nginx/sites-enabled/smsg",
-      "sha256": "c1272ad91e9927bcbfb27f030dee10f84047b36977b9b9a8e99bb6f12bb60381",
-      "bytes": 647
+      "sha256": "4178a91910e18b5fbf7e6fdce5f8e48c8d14355d3e1cd74169695c4524675eb2",
+      "bytes": 677
     },
     {
       "path": "config/systemd/kiwoom-code-backup.service",
@@ -131,6 +146,16 @@
       "bytes": 509
     },
     {
+      "path": "config/systemd/moa-lotto-results.service",
+      "sha256": "ef41a79e87a7e0b60e43151b749ce205c1222b24a79896cbabec4a347468f830",
+      "bytes": 530
+    },
+    {
+      "path": "config/systemd/moa-lotto-results.timer",
+      "sha256": "bef6c71c50e8ce897773c70b33f79a195f89b3f02997c8d8aeab860d348c69db",
+      "bytes": 183
+    },
+    {
       "path": "config/systemd/moa-order-cleanup.service",
       "sha256": "882237f2377a49f75d54e080c05c7a565c0cfc2c6d10917372c94fb68dbde8a5",
       "bytes": 463
@@ -177,8 +202,8 @@
     },
     {
       "path": "current/auto_cost_collector.py",
-      "sha256": "fef675e199a90d97bc2184ba514dd0d4315037012e15e660cd7279b7de6028a0",
-      "bytes": 12937
+      "sha256": "b9ba63568d35283a78db3d5441d5bbd4bf4f43545389ab2b63b8e0986df1393e",
+      "bytes": 15303
     },
     {
       "path": "current/auto_performance.py",
@@ -232,13 +257,18 @@
     },
     {
       "path": "current/kakao_notifications.py",
-      "sha256": "8691cc4c4b275417d981e206a14c77272afca49575c4ed6ed546880559620e2e",
-      "bytes": 12748
+      "sha256": "c1a1a76894a05ab1111a9c3791ad7f6b12ca200833ea32fa08e694f5594a9b4a",
+      "bytes": 13803
     },
     {
       "path": "current/manual_execution_ledger.py",
       "sha256": "1aded4fef7baa0c5e2858aea76c13c027f46a3810f0a16535ca3b899a3f3bf5e",
       "bytes": 7547
+    },
+    {
+      "path": "current/market_ranking_api.py",
+      "sha256": "09534995e1e56652e41c5b315d2e350e3cf4d43eac7a3967c6ac83bf2b05c7a8",
+      "bytes": 7846
     },
     {
       "path": "current/mock_after_buy_once.py",
@@ -277,8 +307,8 @@
     },
     {
       "path": "current/real_profit_report.py",
-      "sha256": "f05284033319d7443f1b9d73fd37a3f974e25860e111a4690feaaaff295a8ee6",
-      "bytes": 9400
+      "sha256": "9aa7a99c5b111732fc6442d0e3a9778172ecd26c1a7d09f11196ad3d44a9df36",
+      "bytes": 9978
     },
     {
       "path": "current/real_read.py",
@@ -287,8 +317,8 @@
     },
     {
       "path": "current/refresh_api.py",
-      "sha256": "30bc77f8b6436b3e509f087460018cf6a9c3d3d542b6530f4b29420f6584d4bd",
-      "bytes": 15027
+      "sha256": "fb0d46474de97ad7255743328f1b9a8f86e9e86374797f06e7ad49bfe2028c86",
+      "bytes": 15279
     },
     {
       "path": "current/save_upbit_credentials.py",
@@ -462,8 +492,33 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "bc5259b556d6da18571aee6081d7e712b4bdcf3c2d10f1b7f3fd3b6d4b200190",
-      "bytes": 383358
+      "sha256": "fa73156d79e435376b846255c2c5a7a1971c159589f204b85541afd59174d813",
+      "bytes": 396903
+    },
+    {
+      "path": "dashboard/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f/app.js",
+      "sha256": "806462e97032a8f1f4c9ec08796b0a8eecdcd2d707fc8a0af1e55bbae5519d1c",
+      "bytes": 5067
+    },
+    {
+      "path": "dashboard/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f/index.html",
+      "sha256": "9158bf735a70106be9300b575da1c67dfbca5172a5c0a968f8bddab583bdb260",
+      "bytes": 2603
+    },
+    {
+      "path": "dashboard/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f/pick.html",
+      "sha256": "08b00e9638e1049db1cb03a6444884c695411a6dc50c0551cbb7a1f2f11e9217",
+      "bytes": 2427
+    },
+    {
+      "path": "dashboard/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f/pick.js",
+      "sha256": "5348094b2c7ed8b289973a218eebb4476daa414395a3a1bea30008609416143e",
+      "bytes": 6038
+    },
+    {
+      "path": "dashboard/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f/style.css",
+      "sha256": "96ea15b76b2527391076ac714734f439cbd182f8d62f1cf615c8615680cdf9d5",
+      "bytes": 6482
     },
     {
       "path": "dashboard/dist/stock-list.js",
@@ -511,6 +566,16 @@
       "bytes": 10316
     },
     {
+      "path": "shared-router/rollback-login-notice-20261026T091107Z/kakao_notifications.py",
+      "sha256": "8691cc4c4b275417d981e206a14c77272afca49575c4ed6ed546880559620e2e",
+      "bytes": 12748
+    },
+    {
+      "path": "shared-router/rollback-login-notice-20261026T091107Z/shared_gateway.py",
+      "sha256": "684e11d35d76e5a30e9aebca652b240406d4c4a4b0d608f590d8c627b2bf74bf",
+      "bytes": 51526
+    },
+    {
       "path": "shared-router/rollback-pilot-connect-20261008T032056Z/account_settings.py",
       "sha256": "516a2a19b67c9036e139bf6561f22145f8b0b24ecaf34a3f864aaf8b7d09e57c",
       "bytes": 15085
@@ -547,8 +612,8 @@
     },
     {
       "path": "shared-router/shared_gateway.py",
-      "sha256": "684e11d35d76e5a30e9aebca652b240406d4c4a4b0d608f590d8c627b2bf74bf",
-      "bytes": 51526
+      "sha256": "4e287294bfaf55d72eb224bffa75fc6b778045340bd96b9aab4f46109d471cd6",
+      "bytes": 55768
     },
     {
       "path": "shared-router/tenant_auth.py",

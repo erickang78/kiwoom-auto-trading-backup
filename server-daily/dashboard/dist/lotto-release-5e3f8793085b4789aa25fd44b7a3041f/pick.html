@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>번호 뽑기 · 로또 아카이브</title>
+<link rel="stylesheet" href="style.css">
+<script src="pick.js" defer></script>
+</head>
+<body>
+<header><div class="shell mast"><a class="brand" href="./"><span class="logo">●●<br>●●</span> 로또 아카이브</a><nav aria-label="주 메뉴"><a href="./">당첨 이력</a><a href="pick.html" aria-current="page">번호 뽑기</a></nav></div></header>
+<main class="shell">
+<section class="hero pick-hero"><div class="hero-copy"><p class="eyebrow">LOTTO 6/45</p><h1>번호 뽑기</h1><p class="coverage">과거 당첨번호의 출현 횟수에 비례해 무작위로 뽑습니다.</p></div></section>
+<section class="panel pick-panel" aria-labelledby="games-title">
+<div class="heading"><div><h2 id="games-title">추천 조합</h2><p id="pick-status" role="status">당첨 이력을 불러오는 중…</p></div><div class="pick-controls"><label for="game-count">게임 수</label><select id="game-count" disabled><option value="1">1게임</option><option value="2">2게임</option><option value="3">3게임</option><option value="4">4게임</option><option value="5" selected>5게임</option><option value="6">6게임</option><option value="7">7게임</option><option value="8">8게임</option><option value="9">9게임</option><option value="10">10게임</option></select><button class="pick-button" id="regenerate" type="button" disabled>번호 뽑기</button></div></div>
+<ol id="games" class="games"></ol>
+<p id="save-status" class="pick-note" role="status"></p>
+<p class="pick-note">보너스 번호는 집계에서 제외하며, 과거 당첨 조합과 같은 조합은 건너뜁니다. 공정한 추첨에서 각 조합의 1등 확률은 같습니다.</p>
+</section>
+<section class="panel pick-panel history-panel" aria-labelledby="saved-title">
+<div class="heading"><div><h2 id="saved-title">날짜별 내 번호</h2><p>한국 시간 기준</p></div><label><span class="sr-only">기록 날짜</span><select id="saved-date" disabled><option value="">기록 날짜</option></select></label></div>
+<p id="history-status" class="pick-note" role="status">저장 기록을 불러오는 중…</p>
+<div id="saved-games"></div>
+</section>
+</main>
+<footer class="shell">데이터 출처 · 동행복권 로또 6/45</footer>
+</body>
+</html>
