@@ -76,6 +76,11 @@
       "bytes": 677
     },
     {
+      "path": "config/nginx/sites-enabled/zzzz-aistudio-sslip",
+      "sha256": "a7cbdc800d1e80317e234d7accaeaab065d727451fdf229b5b83a64ae17cb247",
+      "bytes": 1407
+    },
+    {
       "path": "config/systemd/kiwoom-code-backup.service",
       "sha256": "6088898cb02d8a5afe08ce1308107c14df84f0f6802766c6407629040e429749",
       "bytes": 380

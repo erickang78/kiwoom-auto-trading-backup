@@ -1,0 +1,39 @@
+map $http_cookie $studio_admin_cookie {
+ default "";
+ "~(?:^|; *)__Host-studio=([a-f0-9]{64})(?:;|$)" "__Host-studio=$1";
+}
+server {
+ listen 80;
+ server_name aistudio.13-125-8-5.sslip.io;
+ auth_basic off;
+ location ^~ /.well-known/acme-challenge/ { root /var/www/aistudio-acme; }
+ location / { return 308 https://aistudio.13-125-8-5.sslip.io$request_uri; }
+}
+server {
+ listen 443 ssl;
+ server_name aistudio.13-125-8-5.sslip.io;
+ ssl_certificate /etc/letsencrypt/live/aistudio.13-125-8-5.sslip.io/fullchain.pem;
+ ssl_certificate_key /etc/letsencrypt/live/aistudio.13-125-8-5.sslip.io/privkey.pem;
+ auth_basic off;
+ access_log off;
+ client_max_body_size 5m;
+ client_body_buffer_size 5m;
+ location / {
+  resolver 127.0.0.53 ipv6=off valid=60s;
+  set $studio_origin 47kkhpwmeprojgefpzkrcsjosu0pophl.lambda-url.ap-northeast-2.on.aws;
+  proxy_pass https://$studio_origin;
+  proxy_set_header Host 47kkhpwmeprojgefpzkrcsjosu0pophl.lambda-url.ap-northeast-2.on.aws;
+  proxy_set_header Cookie $studio_admin_cookie;
+  proxy_set_header Authorization "";
+  proxy_ssl_server_name on;
+  proxy_ssl_name 47kkhpwmeprojgefpzkrcsjosu0pophl.lambda-url.ap-northeast-2.on.aws;
+  proxy_ssl_verify on;
+  proxy_ssl_verify_depth 5;
+  proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+  proxy_http_version 1.1;
+  proxy_set_header Connection "";
+  proxy_read_timeout 300s;
+  proxy_buffering off;
+  proxy_cache off;
+ }
+}
