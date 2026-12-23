@@ -19,7 +19,54 @@ server {
     client_max_body_size 6m;
     location = /ops { return 301 /ops/; }
 
+# Trendly integration start
+# Include in the existing TLS server. Verify /ops/ enforces login.
+location = /viral { return 302 /ops/viral/; }
+location = /viral/ { return 302 /ops/viral/; }
+location = /ops/viral { return 302 /ops/viral/; }
+location = /_trendly_session {
+    internal;
+    proxy_pass https://127.0.0.1:443/ops/;
+    proxy_ssl_server_name on;
+    proxy_ssl_name $server_name;
+    proxy_set_header Host $server_name;
+    proxy_set_header Cookie $http_cookie;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_cache off;
+    proxy_intercept_errors on;
+    error_page 301 302 303 307 308 =401 /_trendly_denied;
+}
+location = /_trendly_denied { internal; return 401; }
+location ^~ /ops/viral/ {
+    auth_request /_trendly_session;
+    error_page 401 403 = @trendly_login;
+    alias /opt/trendly/current/public/;
+    index index.html;
+    expires -1;
+    location = /ops/viral/live {
+        alias /var/lib/trendly/live;
+        default_type application/json;
+    }
+    location = /ops/viral/trends {
+        alias /var/lib/trendly/trends;
+        default_type application/json;
+    }
+}
+location @trendly_login { return 302 /ops/login?next=%2Fops%2Fviral%2F; }
+
+# Trendly shortcut v3
+location = /_trendly_shortcut {
+    internal;
+    if ($request_uri !~ "^/ops/([?]|$)") { return 204; }
+    default_type text/html;
+    return 200 '<script defer src="/ops/viral/ops-card.js?v=3"></script>';
+}
+# Trendly integration end
     location /ops/ {
+        add_after_body /_trendly_shortcut;
+        proxy_set_header Accept-Encoding "";
+
         limit_req zone=ops_login burst=5 nodelay;
         limit_req_status 429;
         proxy_pass http://127.0.0.1:8092/;

@@ -62,8 +62,8 @@
     },
     {
       "path": "config/nginx/sites-enabled/kiwoom-login",
-      "sha256": "43b2be8f5e159b2fe41524924377b8d757d51f1154ffd3f6b9d7342894662172",
-      "bytes": 1542
+      "sha256": "b01788305e8f96948c9116b628038b644df9f2195f48c2a33d9668c682ed1a78",
+      "bytes": 3089
     },
     {
       "path": "config/nginx/sites-enabled/n8n",
