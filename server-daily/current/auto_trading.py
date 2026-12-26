@@ -15,7 +15,7 @@ import strategy_budget as budgets
 DB = Path('/opt/kiwoom/state/auto-trading.sqlite3')
 CONTROL = Path('/opt/kiwoom/state/trading-control.sqlite3')
 STOCK_MARKETS = {'day': None, 'rows': {}}
-REAL_RULES = dict(quantity=1, quantity_currency='KRW', low_price_exclusive=10000, low_price_quantity=10, mid_price_exclusive=30000, mid_price_quantity=4, max_positions=10, take_profit_pct=5, stop_loss_pct=-3, poll_seconds=60)
+REAL_RULES = dict(quantity=1, quantity_currency='KRW', low_price_exclusive=10000, low_price_quantity=10, mid_price_exclusive=30000, mid_price_quantity=4, max_positions=10, max_daily_entries=10, take_profit_pct=5, stop_loss_pct=-3, poll_seconds=60)
 
 
 def rebound_entries_today(db, market, strategy, now):
@@ -23,6 +23,21 @@ def rebound_entries_today(db, market, strategy, now):
         hour=0, minute=0, second=0, microsecond=0).astimezone(dt.timezone.utc).isoformat()
     return db.execute("SELECT COUNT(*) FROM intents WHERE market=? AND strategy=? AND created>=? AND status IN ('accepted','partial','filled','unknown','reconcile_error')",
                       (market, strategy, day_start)).fetchone()[0]
+
+
+
+
+def daily_entries_today(db, market, strategy, now):
+    """Count today's automatic buy intents in Korea time."""
+    kst = dt.timezone(dt.timedelta(hours=9))
+    day_start = now.astimezone(kst).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(dt.timezone.utc).isoformat()
+    rows = db.execute("SELECT payload FROM intents WHERE market=? AND strategy=? AND created>=?", (market, strategy, day_start))
+    count = 0
+    for row in rows:
+        payload = json.loads(row[0])
+        if payload.get('side') == 'buy' and payload.get('trading_source') == 'automatic':
+            count += 1
+    return count
 
 
 def rebound_market_open(client):
@@ -155,6 +170,7 @@ def control(body, path=DB, control_path=CONTROL):
                         stop_reason=__import__('auto_recovery').explanation(db,row,state) if not row['enabled'] else None,
                         restart_check=state.get('restart_check'),
                         positions=list(state['positions'].values()), orders=orders,
+                        daily_buy_count=daily_entries_today(db, market, strategy, dt.datetime.now(dt.timezone.utc)),
                         performance_history=__import__('auto_performance_history').history(db,market),
                         performance=__import__('auto_performance').cumulative(db,market,strategy,list(state['positions'].values())),
                         performance_net=__import__('auto_performance_net').cumulative(db,market,strategy,list(state['positions'].values())),
@@ -519,6 +535,8 @@ def _cycle(market, path=DB, control_path=CONTROL, now=None, client_fn=None, scre
                         if order['code'] in blocked:
                             state['issues'].append(order['code']+': 미체결 주문 확인 대기'); continue
                         if order['side']=='buy':
+                            if daily_entries_today(db, market, row['strategy'], now) >= REAL_RULES['max_daily_entries']:
+                                state['issues'].append(order['code']+': 전략별 하루 자동 매수 한도 도달'); continue
                             if market_unknown:
                                 state['issues'].append(order['code']+': 시장 미확인 주문 점검 대기'); continue
                             if holdings.get(order['code'],0) or order['exchange']+':'+order['code'] in owned_slots:

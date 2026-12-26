@@ -242,8 +242,8 @@
     },
     {
       "path": "current/auto_trading.py",
-      "sha256": "545ff6201f3d245889de1958beb2e5c6a857e25aad387dfa3b1e59942d579a61",
-      "bytes": 42186
+      "sha256": "43cf7f1c5595ac919370628a2c2edb90b6aa33458d8a4ce6c443e2c22017a1f4",
+      "bytes": 43195
     },
     {
       "path": "current/broker_read.py",
@@ -497,8 +497,8 @@
     },
     {
       "path": "dashboard/dist/index.html",
-      "sha256": "fa73156d79e435376b846255c2c5a7a1971c159589f204b85541afd59174d813",
-      "bytes": 396903
+      "sha256": "663b701d8546c70afe8d609ef7ccf9ead168be42e94a32c7a30dd89d4be730d9",
+      "bytes": 397095
     },
     {
       "path": "dashboard/dist/lotto-release-5e3f8793085b4789aa25fd44b7a3041f/app.js",
